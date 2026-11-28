@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-11-28
+
+### Added
+
+- **门禁 G6 支持多份变更日志**：`.docs-standards.json` 新增 `changelogFiles`（默认 `["CHANGELOG.md", "changelogs/*.md"]`，支持 glob），多包仓库可改为 `packages/*/CHANGELOG.md` 这类形态；G6 对命中的每份日志逐条校验 `## [Unreleased]`、版本标题与官方六类 `###`，全部未命中时记 `skip`。
+- **G2 同步豁免变更日志**：被 `changelogFiles` 命中的文件与根 `CHANGELOG.md` 同等对待，不再要求贴内部类型头注——否则每加一份子包日志都要补五键头。
+
+### Changed
+
+- **CHANGELOG 细则改写「存放位置」一条**：单包在根放 `CHANGELOG.md`，多包按子包独立维护 `changelogs/<name>.md` 或 `<pkg>/CHANGELOG.md`，不把不同子包的版本混进同一文件，并把这些文件登记进 `changelogFiles`。
+- **自测补一条 Monorepo 用例**：`changelogs/*.md` 既通过 G2 与 G6，又在出现 `### Misc` 这类非法类别时被 G6 判红。
+
 ## [1.3.0] - 2026-11-28
 
 ### Added
