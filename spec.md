@@ -37,7 +37,8 @@
 
 - 各技能独立演进、版本只增：发布过的版本号不得重复或倒退。
 - `slug` 全网唯一，发布后不再改动。
-- 每个发布版本在 `main` 上打 `<name>/vX.Y.Z`，在发布视图头打 `vX.Y.Z`；同步更新对应 `changelogs/<name>.md`。
+- 每个发布版本只在 `main` 上打一个 tag `<name>/vX.Y.Z`（打在发版提交上），同步更新对应 `changelogs/<name>.md`。
+- 本仓库不打裸 `vX.Y.Z`：Monorepo 里裸版本号是全局命名空间，第二个技能发同一版本即撞名。发布视图不单独打 tag——视图头本身即该版本的快照，版本真源是 bundle 的 `SKILL.md`；若某个视图真的拆成独立仓库，才在那个仓库里打 `vX.Y.Z`。
 - 发布走 CLI：先 `skillhub publish skills/<name> --dry-run` 过本地预检，再带 `--changelog` 正式发布。
 
 ### 5 发布视图
@@ -52,5 +53,5 @@
 | 1 目录与软链 | `ls -l ~/.dsh/skills/<name>` 指向 `skills/<name>`；`changelogs/<name>.md` 与 `brand/<name>/` 存在 |
 | 2 bundle 内容 | 仓库根跑 `node skills/dev-docs-standards/scripts/check-docs.mjs --root .`；核对 `skills/<name>/` 无禁止文件或无扩展名文件 |
 | 3 frontmatter | `skillhub publish skills/<name> --dry-run` 通过 |
-| 4 版本与发布 | `git tag --list '<name>/*'` 与 `changelogs/<name>.md` 版本一致 |
+| 4 版本与发布 | `git tag --list '<name>/*'` 与 `changelogs/<name>.md` 版本一致；`git tag --list 'v*'` 为空 |
 | 5 发布视图 | `git subtree split -P skills/<name> -b skill/<name>` 后 `git ls-tree --name-only skill/<name>` 只列出技能内容 |

@@ -17,7 +17,7 @@
 | 发布前本地预检 | `skillhub publish skills/<name> --dry-run` |
 | 发布到 SkillHub | `skillhub publish skills/<name> --changelog "<这版改了什么>"` |
 | 刷新发布视图 | `git subtree split -P skills/<name> -b skill/<name>` |
-| 发版打 tag | 主线打 `<name>/vX.Y.Z`，发布视图头打 `vX.Y.Z` |
+| 发版打 tag | 只在主线打 `<name>/vX.Y.Z`（打在发版提交上；视图不另打裸 tag） |
 
 ## 硬约束
 
