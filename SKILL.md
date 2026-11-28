@@ -42,7 +42,7 @@ tags: [documentation, agents, standards, lint, changelog, release]
 |---|---|---|
 | 写 / 改 `README.md` 及多语言 README | [readme.md](references/docs/readme.md) | [readme.template.md](assets/readme.template.md) |
 | 写开源分类式 Release Notes（`docs/releases/`） | [release.md](references/docs/release.md) | [release.template.md](assets/release.template.md) |
-| 写 `CHANGELOG.md`、判断分类与破坏性分层 | [changelog.md](references/docs/changelog.md) | [changelog.template.md](assets/changelog.template.md) |
+| 写 `CHANGELOG.md`（多包仓库为 `changelogs/<name>.md`）、判断分类与破坏性分层 | [changelog.md](references/docs/changelog.md) | [changelog.template.md](assets/changelog.template.md) |
 | 写 / 改 Agent 入口（`AGENTS.md` 及多工具兼容） | [agents.md](references/docs/agents.md) | [agents.template.md](assets/agents.template.md) |
 | 写契约（现在必须成立的事实与头注） | [spec.md](references/docs/spec.md) | [spec.template.md](assets/spec.template.md) |
 | 写参考（外部系统结构与接口） | [reference.md](references/docs/reference.md) | [reference.template.md](assets/reference.template.md) |
@@ -65,7 +65,7 @@ tags: [documentation, agents, standards, lint, changelog, release]
 |---|---|---|
 | 产品介绍、安装与用法 | `README.md`（及同构 `README.<lang>.md`） | 随最新正式版同步 |
 | 单次发版精炼摘要（10 秒扫读） | `docs/releases/vX.Y.Z.md`（按需） | 发布后冻结，链回 CHANGELOG |
-| 全生命周期版本变更档案 | `CHANGELOG.md`（单一真源） | 只追加，不改历史 |
+| 全生命周期版本变更档案 | `CHANGELOG.md`（单一真源）；多包仓库按子包拆到 `changelogs/<name>.md` 并登记进 `changelogFiles` | 只追加，不改历史 |
 | 现在必须成立的事实 | `spec.md`（1 份）/ `docs/contracts/`（≥ 2 份） | 改代码同批改，失效即删 |
 | 决策理由与放弃的方案 | commit message；产品级「不做」→ 契约决策登记 | 交 `git log` |
 | 外部系统结构与接口 | `reference.md`（1 份）/ `docs/reference/`（≥ 2 份） | 外部升级后整份重采 |
