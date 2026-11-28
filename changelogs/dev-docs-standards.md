@@ -16,7 +16,7 @@
 ### Changed
 
 - **CHANGELOG 细则改写「存放位置」一条**：单包在根放 `CHANGELOG.md`，多包按子包独立维护 `changelogs/<name>.md` 或 `<pkg>/CHANGELOG.md`，不把不同子包的版本混进同一文件，并把这些文件登记进 `changelogFiles`。
-- **自测补一条 Monorepo 用例**：`changelogs/*.md` 既通过 G2 与 G6，又在出现 `### Misc` 这类非法类别时被 G6 判红。
+- **自测补齐多包场景的三类断言**：多包合规同时通过 G2 与 G6、多份并存时只报不合规的那份、全部未命中记 `skip` 而非判红——避免该闸变成恒绿或恒红。
 
 ## [1.3.0] - 2026-11-28
 
