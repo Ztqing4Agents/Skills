@@ -3,6 +3,7 @@
     "README.md",
     "AGENTS.md",
     "spec.md",
+    "reference.md",
     "changelogs/**"
   ],
   "exclude": [
