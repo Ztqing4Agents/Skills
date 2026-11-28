@@ -9,9 +9,9 @@
 
 ## 当前状态
 
-- `dev-docs-standards` `1.3.0`（含多技能 Monorepo 布局迁移）已全流程发完：`main` 推至 `origin/main`、SkillHub 线上 latest 为 1.3.0、主线 tag `dev-docs-standards/v1.3.0`、`skill/dev-docs-standards` 已刷新到新视图，本机已装版本也已升到 1.3.0。
-- 裸 tag `v1.2.0` / `v1.2.1` / `v1.2.2` / `v1.2.4` / `v1.3.0` 按新规则应清除，但 agent 被 Safety Net 拦住删不了，等用户手动 `git tag -d` + `git push origin --delete`；规则的措辞已在 `spec.md` 条款 4 与 `AGENTS.md` 命令表改掉。
-- 发布收尾只剩一项：在 SkillHub 网页端重传技能图标（CLI 不支持传图标）。
+- `dev-docs-standards` `1.3.0`（含多技能 Monorepo 布局迁移）发版全流程已收口：`main` 已推、SkillHub 线上 latest 为 1.3.0、技能图标已在网页端重传、`skill/dev-docs-standards` 已刷新到新视图、本机已装 1.3.0。
+- tag 现只有 `dev-docs-standards/v1.2.0` / `v1.2.1` / `v1.2.2` / `v1.2.4` / `v1.3.0` 五个（本地与远程一致，裸 tag 已清空）。
+- `changelogs/dev-docs-standards.md` 里的 `1.2.3`（从未发布到 SkillHub）与 `1.2.5`（仅换图标）没有对应 tag，故 spec 验收第 4 行「tag 与 changelog 版本一致」按字面不成立，核对时按「已发布且有 bundle 变更的版本」看待。
 - 后续计划在 `skills/` 下继续扩展其他技能（如生成技能的 skill）。
 
 ## 用户偏好
