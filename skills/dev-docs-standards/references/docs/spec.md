@@ -1,6 +1,6 @@
-# 写契约
+# 契约文档编写规范
 
-「现在必须成立的事实」住在哪、长什么样、什么时候必须改。**参考类见 [writing-reference.md](writing-reference.md)，`archive/` 见 [layout.md](layout.md)。**
+定义「现在必须成立的事实」的存放位置、头注规范与更新触发条件。**参考类见 [reference.md](reference.md)，`archive/` 见 [layout.md](../workflow/layout.md)。**
 
 ## 类型取值与头注（唯一对照表）
 
@@ -12,7 +12,7 @@
 | 参考 | 七键（五键 + `采集日期:` + `来源版本:`） | 不强制 | 参考档 | `reference.md`、`docs/reference/api-2024-04.md` |
 | 规范 | 五键 | 至少一个含「验收」的 `##` | 规范档 | 团队编码规范、发布流程 |
 
-档位数值见 [layout.md](layout.md) 的「档位与行数线」；`README.md` / `AGENTS.md` / `CHANGELOG.md` 豁免头注，各有固定形状（见对应细则）。
+档位数值见 [layout.md](../workflow/layout.md) 的「档位与行数线」；`README.md` / `README.<lang>.md` / `AGENTS.md` / `CHANGELOG.md` 与 `docs/releases/**` 豁免头注，各有固定形状（见对应细则）。
 
 ```markdown
 > 类型：契约
@@ -22,7 +22,7 @@
 > 规模上限：<按类型档位填数字>
 ```
 
-模板：[assets/spec.template.md](../assets/spec.template.md)；参考类用 [assets/reference.template.md](../assets/reference.template.md)。
+模板：[assets/spec.template.md](../../assets/spec.template.md)；参考类用 [assets/reference.template.md](../../assets/reference.template.md)。
 
 **冒号体例**：键名在正文里写成 `` `类型:` ``（半角，当标识符用），写进文件的头注行是 `> 类型：…`（全角，当文字用）。门禁两种都认，不要在同一处混。
 
@@ -47,15 +47,15 @@
 ## 三条边界
 
 - **`## 条款` 里不写「为什么」**——理由进 `## 决策` 或 commit message。混在一起没人能一眼找到规矩。
-- **不写没主体的将来时**——要么带看板 ID，要么删（见 [SKILL.md](../SKILL.md) 的「七条铁律」第 7 条）。
+- **不写没主体的将来时**——要么带看板 ID，要么删（见 [SKILL.md](../../SKILL.md) 的「七条铁律」第 7 条）。
 - **`## 验收` 每条都必须是命令或可观察现象**。「应当保持一致」等于没写。
 
 ## 改稿五问（任一卡住就不写）
 
-1. **这句话让文档里哪句变假了？** 有 → 改那句，不许新增；没有 → 才追加。
-2. **它点名的符号 / 数字现在还在吗、还对吗？** 不在 → 删或改，**不许补写「以前是」**。
+1. **这句话让文档里哪句变假了？** 有 → 改那句，不得新增；没有 → 才追加。
+2. **它点名的符号 / 数字现在还在吗、还对吗？** 不在 → 删或改，**不得补写「以前是」**。
 3. **这层保证还有别处承担吗**（测试 / lint / 类型）？有 → 删，别抄第二遍。
 4. **删了它谁会做错事？** 说不出人 → 删；说得出 → 留下并写清失效触发器。
 5. **这句话描述的是旧行为还是新行为？** 两处真相并存、又不标哪个是现行，读者只能猜——这比「诚实地说已经过时」更糟。
 
-**追加合法的唯一条件**：新条目有自己的锚点或触发器。同一小节连续只增不减，就是腐化信号——见 [doc-rot-signals.md](doc-rot-signals.md) 的最后一条。
+**追加合法的唯一条件**：新条目有自己的锚点或触发器。同一小节连续只增不减，就是腐化信号——见 [doc-rot.md](../workflow/doc-rot.md) 的最后一条。

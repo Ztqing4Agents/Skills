@@ -1,6 +1,6 @@
 # 目录与档位
 
-仓库长什么样、每类文档能有多大。**门禁怎么判在 [gates.md](gates.md)。**
+定义仓库文档目录的按需建构规则与各类文档的体量上限。**门禁怎么判在 [gates.md](gates.md)。**
 
 ## 目录：按需创建
 
@@ -8,22 +8,25 @@
 
 | 规模 | 布局 |
 |---|---|
-| 契约 1 份 + 参考 ≤ 1 份（最常见） | 全放根目录：`AGENTS.md`、`CHANGELOG.md`、`spec.md`、`reference.md` |
+| 契约 1 份 + 参考 ≤ 1 份（最常见） | 全放根目录：`README.md`、`AGENTS.md`、`CHANGELOG.md`、`spec.md`、`reference.md` |
 | 契约 ≥ 2 份 或 参考 ≥ 2 份 | 建 `docs/`，按内容类型分子目录 |
+| 需在仓库归档或自动发布 GitHub Release 正文 | 按需建 `docs/releases/`，文件名与 tag 逐字一致（`vX.Y.Z.md`） |
 | 有必须留档但不维护的东西 | 才建 `docs/archive/` |
 
-根目录放「每次开工都会用到」的东西。为 1 份 spec 建 `docs/`，等于要求每个新人先学「为什么它在那儿」。
+根目录放「每次开工都会用到」的东西。为 1 份 spec 建 `docs/`，等于要求每个新人先学「为什么它在那儿」。多语言 README（如 `README.en.md`）与 `README.md` 同放根目录并保持同构。
 
 ### 完整结构
 
 ```
+README.md                 ← 根：对外门面（多语言版 README.<lang>.md 同放根）
 AGENTS.md                 ← 根：agent 每次开工读
-CHANGELOG.md              ← 根：发版时读
+CHANGELOG.md              ← 根：完整版本变更档案
 spec.md                   ← 契约（1 份）
 reference.md              ← 参考（1 份才放根）
 docs/
   contracts/              ← 契约（≥ 2 份时）
   reference/              ← 参考（≥ 2 份时）
+  releases/               ← 面向用户的逐版 Release Notes（按需，vX.Y.Z.md）
   archive/                ← 只读，默认不存在
 .agents/
   MEMORY.md               ← 系统自管（唯一进 git 的，需 `!.agents/MEMORY.md` 白名单）
@@ -34,7 +37,7 @@ docs/
     scratch/              ← 草稿/方案/分析，随时可清空
 ```
 
-**`契约 / 规范 / 参考` 是头注 `类型:` 的取值；`docs/archive/` 是目录，不是类型。** 目录按内容类型分，两套维度混用会得到 `contracts/ reference/ archive/` 这种一半内容一半生命周期的怪结构。
+**`契约 / 规范 / 参考` 是头注 `类型:` 的取值；`docs/releases/` 与 `docs/archive/` 是面向发布/归档的特殊目录，不强制贴内部类型头注。** 目录按内容类型分，避免把生命周期与内容类型混为一谈。
 
 ### 三条硬规则
 
@@ -64,6 +67,6 @@ docs/
 | 看板「待办」表 | 12 行 | G12 告警 |
 | 看板全文 | 70 行 | G12 告警 |
 | 看板「已完成」活跃窗口 | 12 行 | G12 告警 |
-| 项目级 `MEMORY.md` | 60 行（单节 15 行） | 无门禁，靠 review（见 [memory-decoupling.md](memory-decoupling.md)） |
+| 项目级 `MEMORY.md` | 60 行（单节 15 行） | 无门禁，靠 review（见 [memory.md](memory.md)） |
 
-**本表只收跨文件复用的体量与时效常量。** 只在单一细则里成立的数值（CHANGELOG 单条主句 60 字、看板「一件事」40 字、README 目录 100 行）就地定义，不搬进来——为了统一而制造一堆指针，比重复更难读。
+**本表只收跨文件复用的体量与时效常量。** 只在单一细则里成立的数值（Release 补丁版 15–20 行、看板「一件事」40 字、README 简短描述 120 字符）就地定义，不搬进来——为了统一而制造一堆指针，比重复更难读。

@@ -1,5 +1,17 @@
 {
-  "whitelist": ["README.md", "AGENTS.md", "CHANGELOG.md", "spec.md"],
-  "exclude": ["dev-docs-standards/**"],
-  "idPrefixes": ["U", "M", "V", "D"]
+  "whitelist": [
+    "README.md",
+    "AGENTS.md",
+    "spec.md",
+    "changelogs/**"
+  ],
+  "exclude": [
+    "skills/**"
+  ],
+  "idPrefixes": [
+    "U",
+    "M",
+    "V",
+    "D"
+  ]
 }

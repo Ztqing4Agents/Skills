@@ -1,4 +1,4 @@
-# 写 AGENTS.md
+# Agent 入口文档规范（AGENTS.md）
 
 遵循 [agents.md](https://agents.md/)：一个可预测的、专门给编码 agent 的上下文位置。
 
@@ -26,10 +26,10 @@ README 给人：quick start、项目描述。AGENTS.md 给 agent：那些「会�
 
 ```markdown
 ## 文档地图
-| 想知道什么 | 看哪份文件 | 注意 |
+| 需求场景 | 对应文档 | 注意事项 |
 |---|---|---|
 | 现在必须成立的事实 | spec.md | 随代码变，改代码要同步 |
-| 外部结构长什么样 | reference.md / docs/reference/ | 有采集日期，过期要重采 |
+| 外部系统结构 | reference.md / docs/reference/ | 有采集日期，过期要重采 |
 | 过去是什么 | git log | 没有 archive 目录 |
 
 ## 硬约束（不可协商）
@@ -39,14 +39,14 @@ README 给人：quick start、项目描述。AGENTS.md 给 agent：那些「会�
 
 **「文档地图」是关键增量**：agent 每次都是新会话，它不缺命令（缺了会报错），缺的是「真相在哪几个文件」。有这张表，它就不必盲读几百行 spec。地图里列的路径必须真实存在——门禁 G8 查这个。
 
-模板：[assets/AGENTS.template.md](../assets/AGENTS.template.md)。
+模板：[assets/agents.template.md](../../assets/agents.template.md)。
 
 ## 铁律
 
 - **每条都要可执行**：「代码要整洁」不可执行；「提交前跑 `npm run check`」可执行。
-- **超过体量线 = 在塞领土。** 该做的是把内容送进契约文档，把指针留在文档地图里（体量线见 [layout.md](layout.md) 的「档位与行数线」，门禁 G10 告警）。
+- **超过体量线 = 在塞领土。** 该做的是把内容送进契约文档，把指针留在文档地图里（体量线见 [layout.md](../workflow/layout.md) 的「档位与行数线」，门禁 G10 告警）。
 - **不写**：实现细节、架构长文、变更历史、待办列表、教程。
-- **不为每个工具维护分身**：`AGENTS.md` 已是跨厂商约定（Codex 起源，主流编码 agent 均已支持），再写一份 `CLAUDE.md` / `.cursorrules` / `GEMINI.md` 就是第二个真源。
+- **多工具共存只留一个真源**：新建项目默认推荐跨厂商的 `AGENTS.md`；若存量仓库已使用 `CLAUDE.md` / `GEMINI.md` / `.cursorrules` 等，**保留既有文件为主真源**，其余工具入口用软链或一句指针（如 `详见 CLAUDE.md`）指向主文件，绝不维护两份独立正文。
 
 ## 嵌套与优先级（官方规则；最后一条是本规范的取舍）
 

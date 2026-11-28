@@ -1,29 +1,44 @@
 # Skills
 
-个人长期维护的 Agent Skills 集合：每个子目录是一个自包含的技能 bundle，通过软链挂进 DSH 的用户技能根，供所有会话按需加载。
+[![license](https://img.shields.io/github/license/Ztqing4Agents/Skills)](LICENSE)
+
+个人长期维护的开源 Agent Skills 集合（Monorepo），每个技能位于 `skills/<name>/` 下，独立版本管理并可按需安装。
+
+## 技能清单
+
+| 技能 | 简介 | SkillHub | 变更日志 |
+|---|---|---|---|
+| **Dev文档规范**<br>`dev-docs-standards` | 兼顾开源规范与存量项目兼容的可执行文档体系，覆盖 README / Release / CHANGELOG / AGENTS / 契约 / 参考与门禁脚本 | [安装页](https://skillhub.cn/skills/indiv-ztqing/dev-docs-standards) | [changelog](changelogs/dev-docs-standards.md) |
+
+各技能的版本号、作者与详细说明以对应 `skills/<name>/SKILL.md` 为准。
 
 ## 安装
 
-DSH 扫描深度 1，只认 `<root>/<name>/SKILL.md`，所以每个技能都要单独建软链：
+### 方式一：通过 SkillHub 安装（推荐）
+
+- **网页 / CLI**：在上方「技能清单」中点击对应技能的 SkillHub 链接，按页面指引安装。
+- **DSH 技能面板**：若已安装 [dsh-skill-panel](https://github.com/Ztqing4Agents/dsh-skill-panel)，直接在「技能市场」搜索对应技能名即可一键安装与原地更新。
+
+### 方式二：从源码本地挂载（适合开发调试）
+
+克隆本仓库后，按需将目标技能目录软链至 Agent 的技能目录（以 DSH 为例）：
 
 ```bash
-ln -s ~/Documents/Agents/Skills/dev-docs-standards ~/.dsh/skills/dev-docs-standards
+git clone https://github.com/Ztqing4Agents/Skills.git
+ln -s "$(pwd)/Skills/skills/<skill-name>" ~/.dsh/skills/<skill-name>
 ```
 
-改完某个技能的 `SKILL.md` 后，下一次会话自动读到新版本，不必重启。
+安装或修改任意技能的 `SKILL.md` 后，新建会话即可自动加载最新版本，无需重启。
 
-## 有什么
+## 使用方式
 
-| 技能 | 干什么 |
-|---|---|
-| `dev-docs-standards`<br>Dev文档规范 | 开发者文档体系：README / AGENTS / 契约 / 参考 / CHANGELOG / 看板与 WIP 各装什么、谁保证不腐化；附可填模板与门禁脚本 |
+- 安装完成后，在新建会话中直接描述对应任务需求，Agent 会根据各技能的 `description` 自动按需加载。
+- 单个技能的具体触发条件、细则与附带脚本用法，请查阅对应目录的 `skills/<skill-name>/SKILL.md`。
 
-版本号、作者、许可证写在各技能自己的 `SKILL.md` 里；变更见 [CHANGELOG.md](CHANGELOG.md)，本仓库不另记一份。
+## 本地开发与维护
 
-## 改这个仓库
+新增技能、多技能集合布局、bundle 约束与发布流程见 [AGENTS.md](AGENTS.md) 与 [spec.md](spec.md)。
 
-新增一个技能要动的地方、以及必须守的硬约束（bundle 里放什么、slug 与版本怎么走、发布视图怎么维护），见 [AGENTS.md](AGENTS.md) 与 [spec.md](spec.md)。
+## 开源协议
 
-## 许可证
-
-MIT，见 [LICENSE](LICENSE)。
+本项目基于 [MIT](LICENSE) 协议开源。
