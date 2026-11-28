@@ -21,7 +21,7 @@
 | 版本列表 | `GET /api/v1/skills/<slug>/versions`，新版本排首位；未过审或未生效的版本不出现在列表里 | 同上地址追加 `/versions` |
 | 内容签名 | `GET /api/v1/open/skills/<slug>/versions/<v>/signature`，返回 `content_hash`、`file_count`、`issued_at` | `curl -s https://api.skillhub.cn/api/v1/open/skills/dev-docs-standards/versions/1.3.0/signature` |
 | 下载 | `GET /api/v1/download?slug=&namespace=&version=`，302 跳到对象存储；不带 `version` 取最新 | `curl -sIL 'https://api.skillhub.cn/api/v1/download?slug=dev-docs-standards'` |
-| 生效延迟 | 发布返回成功后，`latest` 指针与搜索索引还要几分钟才切到新版本；其间按版本号下载与签名接口已可用 | 发布后轮询详情接口的 `latestVersion.version` |
+| 生效延迟 | 发布返回成功后，`latest` 指针与搜索索引要等几分钟到十几分钟才切换（实测 1.3.0 约 6 分钟、1.3.1 约 10 分钟）；其间按版本号下载可能已能取到包，但签名接口仍报 `version not found`、版本列表也不含它 | 发布后轮询详情接口的 `latestVersion.version` |
 | 包内元数据 | 平台在打包/安装时注入 `_meta.json`，它不计入签名的 `file_count`（签名只覆盖技能内容文件） | 解开下载包，对比文件数与 `file_count` |
 
 ## DSH 技能发现与安装
