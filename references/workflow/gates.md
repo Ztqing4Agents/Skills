@@ -13,7 +13,7 @@
 | G3 | 头注取值 | `规模上限:` 等于对应类型档位（见 [layout.md](layout.md)） | 红 |
 | G4 | 必填章节 | 契约→`## 范围` / `## 条款` / `## 验收`；规范→含「验收」的 `##`；其余不强制 | 红 |
 | G5 | 参考类时效 | `采集日期:` 须为 `YYYY-MM-DD`；超期告警 | 缺→红 / 超期→告警 |
-| G6 | CHANGELOG 结构 | 含 `## [Unreleased]`；版本标题 `## [x.y.z] - YYYY-MM-DD`（可选 ` [YANKED]`）；`###` 仅限官方六类 | 红 |
+| G6 | CHANGELOG 结构 | 覆盖 `changelogFiles` 命中的全部变更日志（默认 `CHANGELOG.md` 与 `changelogs/*.md`）：含 `## [Unreleased]`、合法版本标题与官方六类 `###` | 红 |
 | G7 | 指路坐标存活 | 契约内 `§x.y` / `附录 X.n` 能命中标题编号；`AGENTS.md 硬约束 N` 命中 `^N. **` | 红 |
 | G8 | 引用可达 | md 相对链接、`AGENTS.md` 文档地图路径、正文 `docs/…` / `.agents/…` 文件均存在（同目标去重） | 红 |
 | G9 | 零行号 | 禁止正文出现 `file.ext:123` 或「第 N 行」（剥离代码块与行内代码后匹配） | 红 |
@@ -47,6 +47,7 @@ node <skill-dir>/scripts/check-docs.mjs --help          # 用法与闸清单
   "disabledGates": [],
   "agentFile": "AGENTS.md",
   "workDir": ".agents/work",
+  "changelogFiles": ["CHANGELOG.md", "changelogs/*.md"],
   "idPrefixes": ["U", "M", "V", "D"],
   "limits": {},
   "descriptionSource": "package.json"
@@ -59,6 +60,7 @@ node <skill-dir>/scripts/check-docs.mjs --help          # 用法与闸清单
 | `exclude` | `[]` | 命中路径不参与任何闸（适合隔离产品内容或 vendored 文档） |
 | `disabledGates` | `[]` | 按闸关闭指定检查（如 `["G2", "G3", "G4"]`），被关闭的闸记 `skip`，便于存量项目渐进接入 |
 | `agentFile` | `AGENTS.md` | Agent 入口文件名（如 `CLAUDE.md`、`GEMINI.md` 等），自动豁免 G2 头注并纳入 G10 体量检查 |
+| `changelogFiles` | `["CHANGELOG.md", "changelogs/*.md"]` | 变更日志路径或 glob（如 Monorepo 可配 `packages/*/CHANGELOG.md`），自动豁免 G2 并由 G6 校验 |
 | `workDir` | `.agents/work` | 本地看板与 WIP 目录（可改为 `.claude/work` / `.cursor/work`）；设为 `null` 关闭 G12 |
 | `idPrefixes` | `U/M/V/D` | 看板 ID 前缀词表（G12） |
 | `limits` | 脚本 `LIMITS` | 行数阈值覆盖（`agents` / `readme` / `boardTodo` / `boardTotal` / `boardDoneWindow`） |

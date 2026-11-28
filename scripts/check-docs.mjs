@@ -241,6 +241,7 @@ function loadConfig(root) {
     disabledGates: new Set(),
     workDir: WORK_DIR,
     agentFile: 'AGENTS.md',
+    changelogFiles: ['CHANGELOG.md', 'changelogs/*.md'],
     lines: [],
     idPrefixes: [...DEFAULT_CONFIG.idPrefixes],
     limits: {
@@ -305,6 +306,10 @@ function loadConfig(root) {
         info.disabledGates.add(item.trim().toUpperCase());
       }
     }
+  }
+  if (Array.isArray(raw.changelogFiles)) {
+    const list = raw.changelogFiles.filter((x) => typeof x === 'string' && x.trim() !== '');
+    info.changelogFiles = list.map((x) => normalizeRelPath(x.trim()));
   }
   if (typeof raw.agentFile === 'string' && raw.agentFile.trim() !== '') {
     info.agentFile = normalizeRelPath(raw.agentFile);
@@ -921,7 +926,7 @@ function configLineOf(config, raw) {
 function gateG2(ctx) {
   const { report } = ctx;
   for (const rel of ctx.files) {
-    if (isHeaderExempt(rel, ctx.config.agentFile)) continue;
+    if (isHeaderExempt(rel, ctx.config.agentFile, ctx.config.changelogFiles)) continue;
     if (isArchivePath(rel)) continue; // archive/ 用「归档于 <日期>」头，不用类型头注
 
     const doc = getDoc(ctx, rel);
@@ -952,12 +957,13 @@ function gateG2(ctx) {
 }
 
 /** 是否豁免内部类型头注：根级固定文档、多语言 README.<lang>.md 与面向用户的 docs/releases/**。 */
-function isHeaderExempt(rel, agentFile = 'AGENTS.md') {
+function isHeaderExempt(rel, agentFile = 'AGENTS.md', changelogFiles = ['CHANGELOG.md', 'changelogs/*.md']) {
   const base = path.posix.basename(rel);
   if (ENUMS.headerExempt.includes(base)) return true;
   if (agentFile && (rel === agentFile || base === agentFile)) return true;
   if (/^README\.[A-Za-z0-9_-]+\.md$/.test(base)) return true;
   if (rel.startsWith('docs/releases/') || rel.startsWith('releases/') || rel.startsWith('changelogs/')) return true;
+  if (changelogFiles.some((pat) => globToRegExp(pat).test(rel))) return true;
   return false;
 }
 
@@ -1059,50 +1065,58 @@ function gateG5(ctx, today = new Date()) {
  */
 function gateG6(ctx) {
   const { report } = ctx;
-  const rel = 'CHANGELOG.md';
-  const doc = getDoc(ctx, rel);
-  if (doc.missing) {
-    report.addSkip('G6', `${rel} 不存在，CHANGELOG 结构跳过`);
+  const patterns = ctx.config.changelogFiles || ['CHANGELOG.md', 'changelogs/*.md'];
+  if (patterns.length === 0) {
+    report.addSkip('G6', 'changelogFiles 为空，CHANGELOG 结构跳过');
+    return;
+  }
+  const regexes = patterns.map((pat) => globToRegExp(pat));
+  const targets = ctx.files.filter((rel) => regexes.some((re) => re.test(rel)));
+  if (targets.length === 0) {
+    report.addSkip('G6', `未找到变更日志（${patterns.join(' / ')}），CHANGELOG 结构跳过`);
     return;
   }
 
-  const hasUnreleased = doc.masked.some((line) => /^##\s*\[Unreleased\]\s*$/.test(line.trim()));
-  if (!hasUnreleased) {
-    report.add('G6', 'red', rel, 1, '缺 `## [Unreleased]`（未发版改动必须有落点）');
-  }
-
   const versionRe = /^##\s*\[\d+\.\d+\.\d+\]\s*-\s*\d{4}-\d{2}-\d{2}(\s*\[YANKED\])?$/;
-  for (let i = 0; i < doc.masked.length; i += 1) {
-    const line = doc.masked[i].trim();
-    if (!/^##\s/.test(line)) continue;
-    if (/^##\s*\[Unreleased\]/.test(line)) continue;
-    // 像版本号却没用方括号的标题（`## 1.2.0 - 2026-01-05`）同样不合规，
-    // 否则「漏写方括号」会整条逃过本闸；`## 用法` 这类普通小节不在范围内。
-    const looksLikeVersion = /^##\s*(\[)?\s*v?\d+\.\d+/.test(line);
-    if (!/^##\s*\[/.test(line) && !looksLikeVersion) continue;
-    if (!versionRe.test(line)) {
-      report.add(
-        'G6',
-        'red',
-        rel,
-        i + 1,
-        `版本标题不合规：${line}（应为 ## [x.y.z] - YYYY-MM-DD，可选 [YANKED]）`,
-      );
-    }
-  }
+  for (const rel of targets) {
+    const doc = getDoc(ctx, rel);
+    if (doc.missing) continue;
 
-  for (let i = 0; i < doc.masked.length; i += 1) {
-    const match = /^###\s+(.+?)\s*$/.exec(doc.masked[i].trim());
-    if (!match) continue;
-    const category = match[1].trim();
-    if (!ENUMS.changelogCategories.includes(category)) {
-      report.add(
-        'G6',
-        'red',
-        rel,
-        i + 1,
-        `类别不在白名单：### ${category}（只允许 ${ENUMS.changelogCategories.join(' / ')}）`,
-      );
+    const hasUnreleased = doc.masked.some((line) => /^##\s*\[Unreleased\]\s*$/.test(line.trim()));
+    if (!hasUnreleased) {
+      report.add('G6', 'red', rel, 1, '缺 `## [Unreleased]`（未发版改动必须有落点）');
+    }
+
+    for (let i = 0; i < doc.masked.length; i += 1) {
+      const line = doc.masked[i].trim();
+      if (!/^##\s/.test(line)) continue;
+      if (/^##\s*\[Unreleased\]/.test(line)) continue;
+      const looksLikeVersion = /^##\s*(\[)?\s*v?\d+\.\d+/.test(line);
+      if (!/^##\s*\[/.test(line) && !looksLikeVersion) continue;
+      if (!versionRe.test(line)) {
+        report.add(
+          'G6',
+          'red',
+          rel,
+          i + 1,
+          `版本标题不合规：${line}（应为 ## [x.y.z] - YYYY-MM-DD，可选 [YANKED]）`,
+        );
+      }
+    }
+
+    for (let i = 0; i < doc.masked.length; i += 1) {
+      const match = /^###\s+(.+?)\s*$/.exec(doc.masked[i].trim());
+      if (!match) continue;
+      const category = match[1].trim();
+      if (!ENUMS.changelogCategories.includes(category)) {
+        report.add(
+          'G6',
+          'red',
+          rel,
+          i + 1,
+          `类别不在白名单：### ${category}（只允许 ${ENUMS.changelogCategories.join(' / ')}）`,
+        );
+      }
     }
   }
 }
@@ -3465,6 +3479,75 @@ function selftestCases() {
           assert(badReport.red.some((i) => i.gate === 'G7' && /CLAUDE\.md 硬约束 99/.test(i.message)), 'G7 应按 agentFile 校验自定义入口的硬约束编号');
         } finally {
           removeFixture(badRoot);
+        }
+      },
+    },
+    {
+      name: 'Monorepo 多变更日志（changelogs/*.md 与自定义 changelogFiles）受 G6 校验且豁免 G2',
+      run() {
+        const files = cleanFixtureFiles();
+        delete files['CHANGELOG.md'];
+        files['changelogs/pkg-a.md'] = '# Changelog · pkg-a\n\n## [Unreleased]\n\n## [1.0.0] - 2026-01-02\n\n### Added\n\n- 初始版本。\n';
+        files['packages/foo/CHANGELOG.md'] = '# Changelog · foo\n\n## [Unreleased]\n\n## [0.1.0] - 2026-01-02\n\n### Added\n\n- 首版。\n';
+        files[CONFIG_NAME] = `${JSON.stringify({
+          whitelist: ['README.md', 'AGENTS.md', 'spec.md', 'changelogs/**', 'packages/**', 'docs/**'],
+          changelogFiles: ['changelogs/*.md', 'packages/*/CHANGELOG.md'],
+          idPrefixes: ['U', 'M', 'V', 'D'],
+          descriptionSource: 'package.json',
+        }, null, 2)}\n`;
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          assert(report.red.length === 0, `合规多日志应通过 G2 与 G6：${report.red.map((i) => `${i.gate} ${i.message}`).join('; ')}`);
+          assert(!report.skip.some((i) => i.gate === 'G6'), '命中变更日志时 G6 不应 skip');
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: '多份变更日志并存：缺 [Unreleased] / 非法类别只报不合规那份，不误报合规文件',
+      run() {
+        const files = cleanFixtureFiles();
+        delete files['CHANGELOG.md'];
+        files['changelogs/pkg-ok.md'] = '# Changelog · ok\n\n## [Unreleased]\n\n## [1.0.0] - 2026-01-02\n\n### Added\n\n- 正常条目。\n';
+        files['changelogs/pkg-no-unreleased.md'] = '# Changelog · bad1\n\n## [1.0.0] - 2026-01-02\n\n### Added\n\n- 缺 Unreleased。\n';
+        files['changelogs/pkg-bad-cat.md'] = '# Changelog · bad2\n\n## [Unreleased]\n\n## [1.0.0] - 2026-01-02\n\n### Misc\n\n- 非法类别。\n';
+        files[CONFIG_NAME] = `${JSON.stringify({
+          whitelist: ['README.md', 'AGENTS.md', 'spec.md', 'changelogs/**', 'docs/**'],
+          idPrefixes: ['U', 'M', 'V', 'D'],
+          descriptionSource: 'package.json',
+        }, null, 2)}\n`;
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          const g6 = report.red.filter((i) => i.gate === 'G6');
+          assert(g6.some((i) => i.file === 'changelogs/pkg-no-unreleased.md' && /Unreleased/.test(i.message)), '缺 ## [Unreleased] 必须判红');
+          assert(g6.some((i) => i.file === 'changelogs/pkg-bad-cat.md' && /Misc/.test(i.message)), '非法类别 ### Misc 必须判红');
+          assert(!g6.some((i) => i.file === 'changelogs/pkg-ok.md'), `合规的 changelogs/pkg-ok.md 不应被误报：${g6.map((i) => `${i.file} ${i.message}`).join('; ')}`);
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: 'changelogFiles 全部未命中 → G6 记 skip 而非判红',
+      run() {
+        const files = cleanFixtureFiles();
+        delete files['CHANGELOG.md'];
+        files[CONFIG_NAME] = `${JSON.stringify({
+          whitelist: ['README.md', 'AGENTS.md', 'spec.md', 'docs/**'],
+          changelogFiles: ['CHANGELOG.md', 'changelogs/*.md'],
+          idPrefixes: ['U', 'M', 'V', 'D'],
+          descriptionSource: 'package.json',
+        }, null, 2)}\n`;
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          assert(!report.red.some((i) => i.gate === 'G6'), `未命中任何变更日志时 G6 不应判红：${report.red.map((i) => `${i.gate} ${i.message}`).join('; ')}`);
+          assert(report.skip.some((i) => i.gate === 'G6'), '未命中任何变更日志时 G6 应记 skip');
+        } finally {
+          removeFixture(root);
         }
       },
     },

@@ -4,7 +4,7 @@ description: 规定开发项目的文档体系：README / Release / CHANGELOG / 
 slug: dev-docs-standards
 displayName: Dev文档规范
 summary: 兼顾开源规范与存量项目兼容的可执行文档体系——内核原则与默认约定分层，支持多 Agent 目录与按闸开关门禁，附可填模板与可执行门禁脚本。
-version: "1.3.0"
+version: "1.3.1"
 author: Ztqing
 license: MIT
 homepage: https://github.com/Ztqing4Agents/Skills
