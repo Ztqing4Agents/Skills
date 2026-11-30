@@ -1,10 +1,10 @@
-# Skills 集合契约
-
 > 类型：契约
 > 读者：在本仓库新增或修改技能的人与 agent
 > 真源：本仓库目录结构、`.docs-standards.json`、各 bundle 的 `SKILL.md` frontmatter
 > 更新触发：改集合目录布局、bundle 形态、软链方式、发布流程或门禁配置
 > 规模上限：300
+
+# Skills 集合契约
 
 ## 范围
 

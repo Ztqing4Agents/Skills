@@ -5,7 +5,7 @@
 
 ## 当前状态
 
-- 待办与挂起任务在 `.agents/work/BOARD.md`，记忆里不再另记状态；1.3.0 与 1.3.1 的发布、tag 与视图收口都已进该表「已完成」。
+- 待办、挂起与已完成状态只在 `.agents/work/BOARD.md`，记忆里不复述。
 
 ## 用户偏好
 
@@ -18,4 +18,9 @@
 - CC Safety Net 拦 agent 的 `git tag -d`（规则 `git.tag-delete`）与 `git push origin --delete`（`git.push-delete`）：清 tag、删远程 ref 只能交给用户手动执行，不要换别的命令绕。
 
 ## 项目约定
+
 - 让 Gemini 重写 `skills/dev-docs-standards/scripts/check-docs.mjs` 时它按旧基底整文件覆盖，会连带把 `SKILL.md` 的 `version` 回退到上一版；每次合并它的产出后，要复查 frontmatter 版本与 `changelogs/dev-docs-standards.md` 最新版本标题是否一致。
+
+## 门禁与工具
+
+- 门禁 G8 按表格**每一格**抽取裸 `.md` token 并按仓库根路径校验，`AGENTS.md` 文档地图的说明列里提到其它目录下的文件名（如 bundle 里的许可证副本）要写成 `skills/<name>/LICENSE.md` 这类占位形态，否则会被判「路径不存在」。

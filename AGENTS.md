@@ -24,7 +24,7 @@
 ## 硬约束（操作纪律）
 
 1. **改完就跑门禁**：任何文档或技能改动，交付前跑一遍门禁命令，红了不放过——绕过一次就永久失效。
-2. **新增技能同批三件套**：`README.md` 清单、`changelogs/<name>.md`、`brand/<name>/` 一次补齐，再跑 `publish --dry-run`。
+2. **新增技能按 [spec.md](spec.md) 条款 1 的三件套同批补齐**：清单、变更日志、图标缺一不算上线，补齐后再跑 `publish --dry-run`。
 3. **不在 `skill/<name>` 分支上直接改**：那是 `git subtree split` 生成的只读发布视图，要改回 `main` 改、再重跑 split。
 4. **清 tag、删分支、改远程 ref 一律交人执行**：本机 CC Safety Net 会拦 agent 的 `git tag -d` 与 `git push --delete`，别试图绕。
 5. **看板只记状态，不记方案**：`BOARD.md` 放两张表、`wip/` 放单个任务的现场（完成即删）、`scratch/` 不入 git；结论进 `spec.md` 条款或 commit message。
@@ -38,4 +38,6 @@
 | [spec.md](spec.md) | 必须成立的事实：目录布局、bundle 形态、版本与发布规则 |
 | [reference.md](reference.md) | 外部系统行为：SkillHub 平台、DSH 发现规则、git 发布视图 |
 | `changelogs/<name>.md` | 各技能独立的版本变更日志（如 [dev-docs-standards](changelogs/dev-docs-standards.md)） |
+| `.agents/MEMORY.md` | agent 的长期记忆：跨会话复用的约定与踩坑，不记状态 |
 | `.agents/work/BOARD.md` | 待办与已完成；挂起任务的现场在同目录的 `wip/` |
+| [LICENSE](LICENSE) | MIT 协议全文；各 bundle 内的 `skills/<name>/LICENSE.md` 与它逐字一致 |

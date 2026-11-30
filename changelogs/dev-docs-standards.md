@@ -74,7 +74,8 @@
 
 - **首个完整版本**：提供分文档编写细则、可填模板及零依赖 G1–G14 文档门禁脚本 `check-docs.mjs`。
 
-[Unreleased]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.3.0...HEAD
+[Unreleased]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.3.1...HEAD
+[1.3.1]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.3.0...dev-docs-standards/v1.3.1
 [1.3.0]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.2.5...dev-docs-standards/v1.3.0
 [1.2.5]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.2.4...dev-docs-standards/v1.2.5
 [1.2.4]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.2.3...dev-docs-standards/v1.2.4
