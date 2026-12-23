@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-22
+
+### Changed
+
+- **全站防抖与等宽语言切换**：强制 `html { scrollbar-gutter: stable; }`，论文子页返回图标对齐主页 `1.75rem × 1.75rem` `.brand-mark` 槽位；双语切换收口为等宽 `中` ↔ `EN`（`min-width: 2.25rem` 居中）。
+- **个人主页与组织主页卡片像素级同构**：横向论文卡片比例校准为 `36% / minmax(0, 1fr)`、内边距 `1.375rem 1.5rem`，`.paper-card__media` 整列承接 `#FFFFFF` 白底并在 Dark 下整体降亮（`brightness(0.92) contrast(1.02)`）；卡片标题定稿 `clamp(1.0625rem, 1.5vw, 1.125rem)` + `text-wrap: pretty`、单个作者 `white-space: nowrap`、论文子页 `<h1>` 定稿 `clamp(1.375rem, 2.3vw, 1.6875rem)` 保障桌面 2 行收口。
+- **个人主页视觉微调**：Hero 头像尺寸校准为 `156×156px`，明确 News 中性正文色 + 句末克制外链图标规范，时间线列宽细分为默认 `5.5rem` 与区间型 `.timeline--range` `10.5rem`。
+
+### Added
+
+- **双语 `404.html`、平滑 `.to-top` 与静态资源缓存刷新规范**：补充双语 404 双入口按钮、`.to-top` `opacity`/`visibility` 平滑过渡，以及纯静态站 `?v=x.y.z` / 构建站确定性 SHA-256 `?v=<hash>` 缓存刷新策略。
+
 ## [1.1.0] - 2026-12-21
 
 ### Changed

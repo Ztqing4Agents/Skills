@@ -4,7 +4,7 @@ description: 规定个人主页、科研/项目组织主页与单篇论文项目
 slug: folio-design
 displayName: Folio 设计规范
 summary: 面向个人主页（Researcher & Builder）、组织索引页与论文项目页的跨站极简设计系统——960px/840px 统一轴线、中性灰阶、1px 细边、三态主题零闪白、默认英文双静态路由与三类页面蓝图，附可直接复用的 CSS/JS 资产。
-version: "1.1.0"
+version: "1.1.1"
 author: Ztqing
 license: MIT
 homepage: https://github.com/Ztqing4Agents/Skills
@@ -47,8 +47,8 @@ tags: [design-system, ui, web, dark-mode, academic, portfolio, css]
 
 - [ ] 全站严格只用标准字重 `400 / 500 / 600 / 700`；中文大标题 `letter-spacing` 收敛至 `-0.01em` 或 `0`
 - [ ] 全站可点击按钮统一 `8px` 圆角矩形，不可点击徽标统一 `0.75rem` 等宽全胶囊（主徽标浅蓝、次级标签中性灰，并排基线对齐）
-- [ ] 双语站点统一默认英文（`/`）+ 静态中文（`/zh/`），URL 即状态，不做自动跳转闪屏
+- [ ] 双语站点统一默认英文（`/`）+ 静态中文（`/zh/`），顶栏使用等宽 `中` ↔ `EN` 切换，URL 即状态，不做自动跳转闪屏
 - [ ] Light / Dark / System 三态单按钮循环正常；`<meta name="theme-color">` 置于 Zero-FOUC 内联脚本之前且首帧同步
-- [ ] 白底科研图在 Light 下纯白无缝无双层边框，在 Dark 下容器整体纸底降亮（`brightness(0.92)`）无灰边；Lightbox 放大同步展示图注
+- [ ] 白底科研图在 Light 下纯白无缝无双层边框（横向卡片由 `.paper-card__media` 整列承接白底），在 Dark 下容器整体降亮（`brightness(0.92) contrast(1.02)`）无灰边；Lightbox 放大同步展示图注
 - [ ] 375px 移动端时间线自动改为单列上下堆叠、论文正文切回左对齐、卡片短按钮保持横向 `wrap`，无横向溢出
-- [ ] 补齐 `og:image`、自定义 `404.html`，清理未引用旧图标与非站点部署文件
+- [ ] 全站启用 `html { scrollbar-gutter: stable; }` 防抖；补齐 `og:image`、双语自定义 `404.html` 与静态资源 `?v=` 版本缓存刷新，清理未引用旧图标与非站点部署文件
