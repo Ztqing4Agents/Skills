@@ -4,7 +4,7 @@
 
 ## 项目概览
 
-- 这里是**多技能集合（Monorepo）**：`skills/<name>/` 为自包含 Agent Skills bundle，`changelogs/<name>.md` 为各技能独立变更日志，`brand/<name>/` 为各技能图标资产（改图标后需在 SkillHub 网页端重新上传）。
+- 这里是**多技能集合（Monorepo）**：`skills/<name>/` 为自包含 Agent Skills bundle，`changelogs/<name>.md` 为各技能独立变更日志，`brand/<name>.svg` 为各技能图标源文件（只保留 SVG；改图标后需在 SkillHub 网页端重新上传）。
 - **产品内容与集合文档分离**：`skills/**` 是商品本身，已在 [.docs-standards.json](.docs-standards.json) 的 `exclude` 中排除，新增技能无需再改门禁配置，也不要给 bundle 内文档加集合级类型头注。
 - **规则条文只有一份真源**：目录布局、bundle 形态、版本与发布写在 [spec.md](spec.md)；SkillHub、DSH、git 的外部行为写在 [reference.md](reference.md)。本文件只放开工要用的命令与操作纪律，不复述条文。
 

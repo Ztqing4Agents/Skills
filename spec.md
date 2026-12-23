@@ -18,7 +18,7 @@
 
 - 仓库根只放集合级文档与聚合目录：`README.md`、`AGENTS.md`、`spec.md`、`reference.md`、`LICENSE`、`.docs-standards.json`，以及 `changelogs/`、`brand/`、`skills/`、`.agents/`；不放单技能的 `CHANGELOG.md`。
 - 所有技能统一放在 `skills/<name>/`，目录名 kebab-case，与该目录 `SKILL.md` 的 `name` 相同。
-- 非打包附属资产按技能名隔离：`changelogs/<name>.md` 存变更日志、`brand/<name>/` 存图标。新增技能必须同批补齐这两处与根 `README.md` 的技能清单，缺一不算上线。
+- 非打包附属资产按技能名隔离：`changelogs/<name>.md` 存变更日志、`brand/<name>.svg` 存图标。图标只保留 SVG 矢量源文件，不纳入 PNG 等导出产物。新增技能必须同批补齐这两处与根 `README.md` 的技能清单，缺一不算上线。
 - 本地工作现场在 `.agents/work/`：`BOARD.md` 与 `wip/` 随分支入库、参与 review；草稿目录 `scratch/` 由 `.gitignore` 显式忽略，不入库。
 - DSH 通过 `~/.dsh/skills/<name>` 发现技能，指向 `skills/<name>`（开发调试）或面板装的同名副本。扫描深度与安装形态见参考。
 
@@ -59,7 +59,7 @@
 
 | 条款 | 怎么验 |
 |---|---|
-| 1 目录与软链 | `ls -l ~/.dsh/skills/<name>` 指向 `skills/<name>` 或面板副本；`changelogs/<name>.md` 与 `brand/<name>/` 存在；`git ls-files .agents/work` 含 `BOARD.md` |
+| 1 目录与软链 | `ls -l ~/.dsh/skills/<name>` 指向 `skills/<name>` 或面板副本；`changelogs/<name>.md` 与 `brand/<name>.svg` 存在；`git ls-files .agents/work` 含 `BOARD.md` |
 | 2 bundle 内容 | 仓库根跑 `node skills/dev-docs-standards/scripts/check-docs.mjs --root .`；核对 `skills/<name>/` 无禁止文件或无扩展名文件 |
 | 3 frontmatter | `skillhub publish skills/<name> --dry-run` 通过 |
 | 4 版本与发布 | `git tag --list '<name>/*'` 与 `changelogs/<name>.md` 版本一致；`git tag --list 'v*'` 为空 |
