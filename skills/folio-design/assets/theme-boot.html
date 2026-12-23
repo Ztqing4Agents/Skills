@@ -1,0 +1,48 @@
+<!--
+  Folio Design System — Zero-FOUC head boot & single-button theme switcher.
+  1. Place <meta name="theme-color"> and the inline <script> inside <head> BEFORE any stylesheet.
+  2. Replace 'site.theme' with your project's storage key if needed (keep in sync with theme.js).
+-->
+
+<!-- ===== Inside <head>, before stylesheets ===== -->
+<meta name="theme-color" content="#FFFFFF">
+<script>
+  (function () {
+    var key = 'site.theme';
+    var preference = 'system';
+    try {
+      var stored = window.localStorage.getItem(key);
+      if (stored === 'light' || stored === 'dark' || stored === 'system') preference = stored;
+    } catch (error) {
+      /* Storage unavailable: stay with system. */
+    }
+    var resolved = preference;
+    try {
+      if (preference === 'system') {
+        resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      var root = document.documentElement;
+      root.setAttribute('data-theme', resolved);
+      root.setAttribute('data-theme-preference', preference);
+      root.style.colorScheme = resolved;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0B0C0F' : '#FFFFFF');
+    } catch (error) {
+      /* Keep light defaults if DOM access fails. */
+    }
+  })();
+</script>
+
+<!-- ===== Inside <header> right tools ===== -->
+<button type="button" class="theme-toggle" data-theme-preference="system"
+  title="Theme: System (click to switch)" aria-label="Theme: System (click to switch)">
+  <svg class="icon" data-theme-icon="system" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>
+  </svg>
+  <svg class="icon" data-theme-icon="light" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+    <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+  </svg>
+  <svg class="icon" data-theme-icon="dark" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+  </svg>
+</button>
