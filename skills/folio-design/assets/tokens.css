@@ -1,5 +1,5 @@
 /*
- * Folio Design System — semantic design tokens.
+ * Folio Design System (v1.1.0) — semantic design tokens.
  * Single source of truth for colour, radius, typography and container widths.
  * Light is the default palette; Dark overrides via [data-theme="dark"] on <html>.
  */
@@ -21,7 +21,7 @@
   --text-secondary: #52525B;
   --text-muted: #71717A;
 
-  /* Accent: reserved for inline links, focus rings and venue/status badges. */
+  /* Accent: reserved for inline links, focus rings and primary venue badges. */
   --accent: #2563EB;
   --accent-hover: #1D4ED8;
   --accent-soft: rgba(37, 99, 235, 0.08);
@@ -32,7 +32,7 @@
   --action-fg: #FFFFFF;
   --action-hover: #27272A;
 
-  /* Shape */
+  /* Shape: --radius-sm for all clickable buttons/controls; --radius-pill exclusively for non-clickable badges/tags. */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 14px;
@@ -42,9 +42,9 @@
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Container widths */
-  --layout-width: 1080px;
-  --page-width: 880px;
+  /* Container widths: unified 960px site shell; 840px single academic paper column. */
+  --layout-width: 960px;
+  --page-width: 960px;
   --paper-width: 840px;
 
   /* Motion */

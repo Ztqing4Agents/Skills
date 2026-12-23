@@ -2,10 +2,10 @@
 
 ## 1. 吸顶顶栏与双单按钮控件
 
-- **顶栏结构**：`position: sticky; top: 0; z-index: 30;`，背景 `var(--header-bg)` + `backdrop-filter: blur(10px)` + `border-bottom: 1px solid var(--border)`，高度 `3.75rem`。
+- **顶栏结构**：`position: sticky; top: 0; z-index: 30;`，背景 `var(--header-bg)` + `backdrop-filter: blur(10px)` + `border-bottom: 1px solid var(--border)`，高度 `3.5rem`，容器宽度统一 `var(--layout-width)`（`960px`）。
 - **锚点保护**：为带 `id` 的区块统一设置 `section[id], h2[id], main[id] { scroll-margin-top: 5rem; }`，防止锚点跳转被顶栏遮挡。
 - **右侧最多 2 个无框轻量单按钮**（`32×32px` 或紧凑幽灵按钮，hover 才显 `var(--hover-bg)`）：
-  1. **语言单按钮**（多语站点启用）：中文态显示 `EN`，英文态显示 `中文`，单击切换并记住偏好；双路由站点切换时保留当前 `#hash`。
+  1. **语言切换链接**（多语站点启用）：默认英文在 `/`，中文在 `/zh/`；中文页显示 `EN` 链向 `/`，英文页显示 `中文` 链向 `/zh/`，带 JS 时同步保留当前 `#hash`。**URL 即状态，不做自动语言重定向，杜绝首帧闪屏或链接劫持。**
   2. **三态主题单按钮**：单击按 `system → light → dark → system` 循环，内联 SVG 图标随状态切换为 🖥 / ☀ / ☾，同步更新 `title` 与 `aria-label`（参考 [theme-boot.html](../assets/theme-boot.html) 与 [theme.js](../assets/theme.js)）。
 
 ## 2. Zero-FOUC 防闪白机制
@@ -17,25 +17,34 @@
   - `document.documentElement.style.colorScheme`
   - `meta[name="theme-color"]`（Light `#FFFFFF` / Dark `#0B0C0F`）
 
-## 3. 按钮与徽章
+## 3. 按钮与徽章（几何语义分离）
 
-- **主按钮（`.btn-primary`）**：背景 `var(--action-bg)`、文字 `var(--action-fg)`、悬停 `var(--action-hover)`。
-- **次按钮（`.btn-secondary`）**：背景 `var(--surface)`、边框 `1px solid var(--border-strong)`、文字 `var(--text)`，悬停底色 `var(--bg-subtle)`。
-- **图标**：一律使用 `16×16px` 内联线性 SVG（`stroke: currentColor; stroke-width: 1.6; fill: none`），不引入 FontAwesome 等外部图标字体库。
-- **会议/重要徽章（`.paper-venue`）**：等宽 `0.875rem`、`font-weight: 600`、`color: var(--accent)`、`background: var(--accent-soft)`、`border: 1px solid var(--accent-border)`、胶囊圆角。
-- **普通分类/技术栈标签**：等宽 `0.75rem`、`color: var(--text-secondary)`、`background: var(--bg-subtle)`、`border: 1px solid var(--border)`。
+- **按钮一律 `8px` 圆角矩形（`--radius-sm`）**：
+  - **主按钮（`.btn-primary`）**：背景 `var(--action-bg)`、文字 `var(--action-fg)`、悬停 `var(--action-hover)`。
+  - **次按钮（`.btn-secondary`）**：背景 `var(--surface)`、边框 `1px solid var(--border-strong)`、文字 `var(--text)`，悬停底色 `var(--bg-subtle)`。
+  - **移动端行为**：卡片内的短操作按钮（如 `Project / Paper / Code`）在 `<= 480px` 保持 `flex-wrap: wrap` 横向紧凑排列，**不强行拉成 100% 满宽竖排堆叠**。
+  - **图标**：一律使用 `16×16px` 内联线性 SVG（`stroke: currentColor; stroke-width: 1.6; fill: none`），不引入外部图标字体库。
+- **徽章与标签一律 `999px` 全胶囊（`--radius-pill`）且同尺寸齐平**：
+  - 统一几何基线：`font-family: var(--font-mono)`、`font-size: 0.75rem`（论文子页眉标位可用 `0.8125rem`）、`line-height: 1.4`、`padding: 0.2rem 0.6rem`、`white-space: nowrap`。
+  - **主徽标（Venue Badge，如 `ICASSP 2026`）**：`font-weight: 600`、`color: var(--accent)`、`background: var(--accent-soft)`、`border: 1px solid var(--accent-border)`。在组织页、个人页、论文子页三端样式一致。
+  - **次级元信息标签（Meta Tag，如 `CCF-B`、`Tool`、`Python`）**：`font-weight: 500–600`、`color: var(--text-secondary)`、`background: var(--bg-subtle)`、`border: 1px solid var(--border)`。与主徽标并排时上下边缘完全对齐。
 
-## 4. 白底科研图（`.figure-frame`）与 Lightbox
+## 4. 白底科研图（`.figure-frame`）与带图注 Lightbox
 
 论文架构图、曲线图大多为 `#FFFFFF` 纯白底，必须遵守以下铁律：
-- **Light 模式**：`.figure-frame` 背景**必须为 `#FFFFFF`**，与图片白底无缝融合；卡片内禁止双层套娃边框（卡片顶部用纯白图区 + 底部 `1px solid var(--border)` 分割线即可）。
+- **Light 模式**：`.figure-frame` 背景**必须为 `#FFFFFF`**，与图片白底无缝融合；卡片内禁止双层套娃边框（图区与正文间只用 `1px solid var(--border)` 分割线）。
 - **Dark 模式**：`.figure-frame` 同样保持 `background-color: #FFFFFF; padding: 14px;`，并将 **`filter: brightness(0.92) contrast(1.02)` 施加在 `.figure-frame` 容器整体**（而非只加在 `img` 上），使内边距与图片白底完全同色、柔和不刺眼且不反转配色图例。
-- **图片优化**：所有插图压缩为 `≤ 2000px` 宽的 `.webp`（单图目标 `100–300 KB`），首屏外加 `loading="lazy"`，并标注准确 `width` / `height` 防止 CLS 抖动；社交分享另备 1 张 `1200px` 宽的 JPEG/PNG（`< 150 KB`）供 `og:image` 使用。
-- **点击放大（Lightbox）**：论文页所有 `.paper-figure img` 用原生 `<dialog>` 提供零依赖点击放大（`cursor: zoom-in`，支持 `Esc`、关闭按钮与点空白关闭，打开时锁定页面滚动并补偿滚动条宽度）。
+- **图片优化与加载优先级**：
+  - 插图压缩为 `≤ 2000px` 宽的 `.webp`（单图目标 `100–300 KB`），标注准确 `width` / `height` 防止 CLS；
+  - 首屏核心图（Hero 头像、组织页第一张论文图）设置 `fetchpriority="high"`，首屏下方图片设置 `loading="lazy"`；
+  - 每个独立站点都必须配置 `og:image` 与 `twitter:image`（`1200px` 宽 JPEG/PNG，`< 150 KB`），且组织首页避免永久硬编码绑定某单一论文图。
+- **点击放大（Lightbox）**：论文页所有 `.paper-figure img` 用原生 `<dialog>` 提供零依赖点击放大（`cursor: zoom-in`，支持 `Esc`、关闭按钮与点空白关闭，锁定滚动并补偿滚动条宽度），并**同步提取所在 `<figure>` 的 `<figcaption>` 内容展示在放大图下方**，方便对照阅读。
 
-## 5. 数据展示、BibTeX 与打印
+## 5. 时间线、三线表、BibTeX、打印与 404
 
-- **时间线（个人主页）**：两列网格，左列固定等宽日期（`tabular-nums`，如 `2026.10`），右列精炼正文，不加 Emoji。
+- **响应式时间线（个人主页）**：桌面端两列网格（左列固定等宽日期 `tabular-nums`，右列正文，无 Emoji）；**`@media (max-width: 600px)` 必须切为单列上下堆叠**（`grid-template-columns: 1fr; row-gap: 0.15rem;`），日期在上方小号显示、正文占满全宽，防止窄屏下正文被挤成窄条。
 - **学术三线表（论文页 `.paper-table`）**：顶底 `1.5px solid var(--text)`、表头底 `1px solid var(--border-strong)`、`tabular-nums`，外包横向滚动容器。遵循「实验数据要么放完整对比三线表，要么不放孤立 KPI 卡片」原则。
 - **BibTeX**：`--bg-subtle` 底 + `1px solid var(--border)` + 标准 **2 空格缩进** + neutral 状态一键 Copy 按钮。
+- **返回顶部（`.to-top`）**：长页面（论文子页、移动端隐藏顶栏导航的个人主页）提供右下角轻量 `.to-top` 按钮。
 - **打印样式（`@media print`）**：隐藏 `.site-header`、`.to-top`、`.copy-bibtex-btn`、`.skip-link`，保持白底黑字干净导出 PDF。
+- **自定义 `404.html`**：静态站应附带同设计语言的极简 `404.html`，提供返回首页链接，避免死链落入托管平台默认错误页。
