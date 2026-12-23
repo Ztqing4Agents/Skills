@@ -6,6 +6,27 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Added
+
+- **共享资产分层目录**：`skills/folio-design/assets/` 重整为 `css/`（`tokens.css`、`base.css`、`card-row.css`、`card-grid.css`、`paper.css`）与 `js/`（`theme-boot.js`、`theme.js`、`to-top.js`、`language.js`、`lightbox.js`），两仓最新定稿的共享设计资产统一收口到单一真源。
+- **多站点自动同步**：新增 `skills/folio-design/sync-targets.json` 目标清单与 `.github/workflows/folio-sync-dispatch.yml`——推送 tag `folio-design/v*` 或 `workflow_dispatch`（必填 `tag` 输入）时读取目标列表，用 `FOLIO_DISPATCH_TOKEN` 逐目标调用 `repository_dispatch`（`event_type: folio-sync`、`client_payload.tag` 为 tag），校验 tag / token / 目标列表，任一请求失败打印响应并以非零退出。
+- **共享卡片与页面资产**：新增 `card-row.css`（36% / minmax(0, 1fr) 横向论文卡片，兼容 `.paper-card--row` 与 `.paper-card:has(> .paper-card__media)` 两种写法、Dark 整列降亮、打印不断页）、`card-grid.css`（2 列开源项目 / Skill 网格卡片）、`to-top.js`、`language.js`、`lightbox.js`（原生 dialog、图注 HTML 镜像、ResizeObserver 预留高度、滚动锁与滚动条补偿、焦点回归）。
+
+### Changed
+
+- **Tokens 取两仓超集**：`tokens.css` 补齐 `--overlay-scrim`、`--overlay-text`、`--overlay-text-strong` 与完整四档圆角，保留 `--layout-width: 960px`、`--page-width: 960px`、`--paper-width: 840px` 以及两仓共同的全部颜色、字体与动效令牌（浅色 / 深色完整）。
+- **基础层合并**：`base.css` 统一合并两仓公共基础层（Reset、`scrollbar-gutter: stable`、`.container`、`.skip-link`、支持 `.primary-nav` 与 `.header-links` 的 `.site-header`、`.brand` / `.brand-mark` / `.brand-back`、`.lang-toggle` / `.theme-toggle`、`.btn`、`.paper-venue` / `.venue-tag` / `.tag`、`.section-head` / `.section-title` / `.section-rule` / `.section-more`、`.page-intro`、`.figure-frame`、`.to-top`、双语 404、`.site-footer`、响应式、CJK 字距收敛、`prefers-reduced-motion` 与基础打印）；`.section-head::after` 尾线在个人站真实 `.section-rule` 写法下由 `:has(.section-rule)` 抑制，避免双尾线。
+- **主题脚本统一契约**：`theme-boot.js` 与 `theme.js` 合并为单一 `folio.theme` 存储键、`[data-theme-toggle], .theme-toggle` 多按钮选择器与 `folio:themechange` 自定义事件（在 `<html>` 上派发 `{ preference, resolved }`）；按钮文案只读 `data-label-system|light|dark`，不硬编码任何站点名或界面文案；保留图标切换、meta theme-color、系统主题监听、跨标签 storage 同步、异常存储保护与只读 / 刷新接口 `window.FolioTheme`。
+- **论文样式与 `.to-top` 职责收口**：`paper.css` 迁移论文页定稿并移除已上收到 `base.css` 的重复 `.to-top` 规则，`.to-top` 采用个人站最新定稿（`max(..., env(safe-area-inset-*))`、`<= 600px` 偏移、`is-visible` 过渡与 reduced-motion 兼容）；顶栏、区块标题、`.page-intro` 与 `404` 样式由共享 `base.css` 提供，Hero / Timeline / News 等站点专属布局留在下游。
+- **文档与参考同步**：`SKILL.md` 升到 `1.2.0`，资产表改为新的 `css/` 与 `js/` 路径，新增「多站点共享底座与 `vendor/` 同步协议」章节；`references/tokens.md`、`components.md`、`pages.md` 同步 overlay 令牌、论文 / 卡片标题字号、`.hero` 去底线、`.news-toggle` 对称悬浮定稿与统一主题契约；根 `README.md` 更新 `folio-design` 简介。
+
+### Removed
+
+- **旧根目录资产**：删除 `assets/tokens.css`、`assets/theme.js`、`assets/theme-boot.html`，避免与 `assets/css/`、`assets/js/` 分层目录并存造成重复副本。
+- **重复 `.to-top` 规则**：`paper.css` 中重复的 `.to-top`、`.to-top.is-visible`、`.to-top:hover`、`.to-top .icon` 及移动端 `.to-top` 偏移规则全部移除，统一由 `base.css` 承接。
+
 ## [1.1.1] - 2026-12-22
 
 ### Changed

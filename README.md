@@ -9,7 +9,7 @@
 | 技能 | 简介 | SkillHub | 变更日志 |
 |---|---|---|---|
 | **Dev文档规范**<br>`dev-docs-standards` | 兼顾开源规范与存量项目兼容的可执行文档体系，覆盖 README / Release / CHANGELOG / AGENTS / 契约 / 参考与门禁脚本 | [安装页](https://skillhub.cn/skills/indiv-ztqing/dev-docs-standards) | [changelog](changelogs/dev-docs-standards.md) |
-| **Folio 设计规范**<br>`folio-design` | 面向个人主页、组织主页与论文项目页的跨站极简设计系统，含三态主题、中性灰阶 Token 与可复用 CSS/JS 资产 | [安装页](https://skillhub.cn/skills/indiv-ztqing/folio-design) | [changelog](changelogs/folio-design.md) |
+| **Folio 设计规范**<br>`folio-design` | 面向个人主页、组织主页与论文项目页的跨站极简设计系统，也是个人与多个组织站点共享的单一设计底座源仓（三态主题、中性灰阶 Token、分层 CSS/JS 资产与 Tag 自动同步） | [安装页](https://skillhub.cn/skills/indiv-ztqing/folio-design) | [changelog](changelogs/folio-design.md) |
 
 各技能的版本号、作者与详细说明以对应 `skills/<name>/SKILL.md` 为准。
 
