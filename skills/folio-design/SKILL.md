@@ -3,8 +3,8 @@ name: folio-design
 description: 规定个人主页、科研/项目组织主页与单篇论文项目页的统一极简设计系统（Light / Dark / System 三态主题、中性灰阶 Token、单按钮顶栏控件、统一徽标与按钮语义、白底科研图浅深色适配、单列排版与无障碍规范），并作为个人与多个组织站点共享的单一设计底座源仓。用于新建、重构或审查个人主页、学术/开源组织主页、论文项目页或极简技术文档站，使多仓库站点共享同一套克制且主流的视觉语言与同一份 CSS/JS 资产。
 slug: folio-design
 displayName: Folio 设计规范
-summary: 面向个人主页（Researcher & Builder）、组织索引页与论文项目页的跨站极简设计系统，同时是个人及多个组织站点共享的单一设计底座源仓——960px/840px 统一轴线、中性灰阶、1px 细边、三态主题零闪白、默认英文双静态路由与三类页面蓝图，附统一分层的 tokens/base/card-row/card-grid/paper CSS 与 theme-boot/theme/to-top/language/lightbox 脚本，并通过 Tag 自动派发同步下游站点。
-version: "1.2.0"
+summary: 面向个人主页（Researcher & Builder）、组织索引页与论文项目页的跨站极简设计系统，同时是个人及多个组织站点共享的单一设计底座源仓——960px/840px 统一轴线、中性灰阶、1px 细边、三态主题零闪白、默认英文双静态路由与三类页面蓝图，附统一分层的 tokens/base/card-row/card-grid/paper CSS、反色实心 `Z.` 品牌印章与论文子页面包屑，以及 theme-boot/theme/to-top/language/lightbox 脚本，并通过 Tag 自动派发同步下游站点。
+version: "1.2.1"
 author: Ztqing
 license: MIT
 homepage: https://github.com/Ztqing4Agents/Skills
@@ -32,7 +32,7 @@ tags: [design-system, ui, web, dark-mode, academic, portfolio, css]
 | 任务 | 细则（`references/`） | 可复用资产（`assets/`） |
 |---|---|---|
 | 定义或校准 Light / Dark 色板、Overlay 令牌、字号、字重、圆角与宽度变量 | [tokens.md](references/tokens.md) | [css/tokens.css](assets/css/tokens.css) |
-| 实现吸顶顶栏（`.primary-nav` / `.header-links`）、统一徽标与按钮、`.section-head` / `.page-intro`、白底科研图、`.to-top`、双语 404 与基础打印 | [components.md](references/components.md) | [css/base.css](assets/css/base.css) + [js/theme-boot.js](assets/js/theme-boot.js) + [js/theme.js](assets/js/theme.js) + [js/to-top.js](assets/js/to-top.js) + [js/language.js](assets/js/language.js) |
+| 实现吸顶顶栏（`.primary-nav` / `.header-links`）、反色实心 `.brand-mark` 印章与论文子页面包屑、统一徽标与按钮、`.section-head` / `.page-intro`、白底科研图、`.to-top`、双语 404 与基础打印 | [components.md](references/components.md) | [css/base.css](assets/css/base.css) + [js/theme-boot.js](assets/js/theme-boot.js) + [js/theme.js](assets/js/theme.js) + [js/to-top.js](assets/js/to-top.js) + [js/language.js](assets/js/language.js) |
 | 搭建个人主页或组织主页的横向图文论文卡片流（`36% / minmax(0, 1fr)`，移动端上下堆叠） | [components.md](references/components.md) · [pages.md](references/pages.md) | [css/card-row.css](assets/css/card-row.css) |
 | 搭建个人主页的 2 列开源项目 / Skill 网格卡片 | [pages.md](references/pages.md) | [css/card-grid.css](assets/css/card-grid.css) |
 | 单篇论文项目页：五层居中 Hero、正文、图注、三线表、BibTeX、Lightbox 与打印 | [pages.md](references/pages.md) · [components.md](references/components.md) | [css/paper.css](assets/css/paper.css) + [js/lightbox.js](assets/js/lightbox.js) |
@@ -61,6 +61,7 @@ tags: [design-system, ui, web, dark-mode, academic, portfolio, css]
 - [ ] 全站严格只用标准字重 `400 / 500 / 600 / 700`；中文大标题 `letter-spacing` 收敛至 `-0.01em` 或 `0`
 - [ ] 全站可点击按钮统一 `8px` 圆角矩形，不可点击徽标统一 `0.75rem` 等宽全胶囊（主徽标浅蓝、次级标签中性灰，并排基线对齐）
 - [ ] 双语站点统一默认英文（`/`）+ 静态中文（`/zh/`），顶栏使用等宽 `中` ↔ `EN` 切换，URL 即状态，不做自动跳转闪屏
+- [ ] 全站顶栏统一使用反色实心 `.brand-mark` 印章（Light 黑底白字 / Dark 白底黑字，hover 取 `--action-hover`），内联几何 `Z.` SVG 圆点随主题变色；论文子页顶栏为实心印章 + `/ <ShortName>` 面包屑（`.brand-sep` / `.brand-page`），`<= 600px` 隐藏面包屑
 - [ ] Light / Dark / System 三态单按钮循环正常；统一存储键 `folio.theme`，`<meta name="theme-color">` 置于 `theme-boot.js` 同步脚本之前且首帧同步；主题变更在 `<html>` 上派发 `folio:themechange`（`{ preference, resolved }`）
 - [ ] 白底科研图在 Light 下纯白无缝无双层边框（横向卡片由 `.paper-card__media` 整列承接白底），在 Dark 下容器整体降亮（`brightness(0.92) contrast(1.02)`）无灰边；Lightbox 放大同步展示图注
 - [ ] 共享 CSS 按 `tokens → base → card-row / card-grid → paper` 顺序加载，JS 中 `theme-boot` 内联同步、其余 `defer`；站点专属 Hero / Timeline 样式留在下游，不写进共享 `base.css`

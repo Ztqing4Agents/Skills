@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-23
+
+### Added
+
+- **品牌印章内联 SVG 样式**：`base.css` 补充 `.brand-mark__svg`（`width: 100%; height: 100%; display: block;`）与 `.brand-mark__dot` 圆点配色——Light `#A1A1AA`、Dark `#71717A`，承载几何 `Z.` 内联 SVG 印章。
+- **论文子页面包屑**：`base.css` 新增 `.brand-sep` 与 `.brand-page`（`--text-muted` 分隔符、`--text-secondary` 单行省略简称，`max-width: 14rem`），用于论文页顶栏 `[Z.] OrgName / <ShortName>` 面包屑；`<= 600px` 隐藏 `.brand-sep, .brand-page`，移动端顶栏保持单行不拥挤。
+
+### Changed
+
+- **统一反色实心品牌印章**：`.brand-mark` 由旧的 `--surface` 浅底 + `--border-strong` 灰框改为 GitHub / Vercel 式反色实心印章——`background-color` 与 `border` 取 `var(--action-bg)`、文字取 `var(--action-fg)`（Light `#18181B` 底白字 / Dark `#F4F4F5` 底 `#0B0C0F` 字），`.brand:hover .brand-mark` 的底色与边框切到 `var(--action-hover)`（Light `#27272A` / Dark `#D4D4D8`）。该 `Z.` 造型与站点自适应 SVG Favicon（`@media (prefers-color-scheme: dark)`）保持同源。
+- **论文子页顶栏默认方案更新**：论文子页顶栏左侧固定保留实心 `.brand-mark` 印章 + `/ <ShortName>` 面包屑，替代旧版返回图标框；`.brand-back` 仅作为旧标记的兼容规则保留并在注释中说明。`references/components.md`、`references/pages.md` 与 `SKILL.md` 同步新印章、面包屑与移动端隐藏规则，移除“返回图标对齐 `.brand-mark` 槽位”的旧表述，`SKILL.md` 版本升至 `1.2.1`。
+
 ## [1.2.0] - 2026-12-23
 
 ### Added
