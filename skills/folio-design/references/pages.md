@@ -6,7 +6,7 @@
 
 面向同时展示科研成果与开源工程作品（工具、框架、Skill、插件等）的个人主站，采用现代居中单栏（与顶栏同轴对齐，不退回挤压卡片空间的传统左固定侧栏）：
 
-1. **顶栏（`960px`）**：左为反色实心 `.brand-mark` `Z.` 印章 + 姓名品牌 + 轻量页内锚点（`.primary-nav`，仅显示非空且启用的板块，`<= 960px` 隐藏），右为单按钮语言切换（默认英文 `/` ↔ 中文 `/zh/`，`language.js` 保留 `#hash`）+ 单按钮三态主题切换；移动端（`<= 960px`）隐藏多锚点时须配套右下角 `.to-top` 返回顶部按钮（`base.css` 提供样式，`to-top.js` 驱动 `[data-to-top]` / `#to-top`）。
+1. **顶栏（`960px`）**：左为反色实心 `.brand-mark` `Z.` 印章 + 姓名品牌 + 轻量页内锚点（`.primary-nav`，仅显示非空且启用的板块，`<= 720px` 隐藏），右为单按钮语言切换（默认英文 `/` ↔ 中文 `/zh/`，`language.js` 保留 `#hash`）+ 单按钮三态主题切换；移动端（`<= 720px`）隐藏多锚点时由 `.nav-toggle`（`☰` 按钮）+ `.mobile-nav`（`@media (max-width:720px)` 下拉面板，`nav.js` 控制）接管，并须配套右下角 `.to-top` 返回顶部按钮（`base.css` 提供样式，`to-top.js` 驱动 `[data-to-top]` / `#to-top`，页脚进入视口时自动停靠）。
 2. **顶部横向名片（Hero，下游页面专属样式）**：
    - 推荐 **左头像（`156×156px` 圆角方形，`border-radius: 14px` + `1px solid var(--border)`，`fetchpriority="high"`）+ 右信息**，与右侧 4 层信息视觉高度均衡，移动端自动居中折行。
    - **底线定稿**：`.hero` 仅设 `padding-top: clamp(2.25rem, 5vw, 3.5rem)` 与 **`padding-bottom: 0.25rem`**，**不再设置 `border-bottom`**——最新定稿已移除 Hero 底线，避免与紧随其后的 News 标题行 / `.section-head` 形成双底线。`.hero` 规则属于个人主页样式，不进入共享 `base.css`。

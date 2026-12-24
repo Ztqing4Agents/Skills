@@ -10,6 +10,13 @@
  * uses --motion-fast and is disabled by base.css under prefers-reduced-motion.
  * Smooth scrolling also respects prefers-reduced-motion by falling back to an
  * instant jump. Pages without a control return silently.
+ *
+ * Footer docking: every sync measures how much of `.site-footer` is already
+ * visible and writes that height to each control's `--to-top-lift` custom
+ * property. base.css adds the lift to the button's bottom offset, so the
+ * button rises with the footer and docks above its top edge instead of being
+ * covered by it or forcing the footer to reserve extra padding. resize is
+ * listened to as well so mobile address-bar changes re-measure promptly.
  */
 (function () {
   'use strict';
@@ -23,7 +30,12 @@
   function sync() {
     scheduled = false;
     var active = (window.scrollY || window.pageYOffset || 0) > THRESHOLD;
+    var footer = document.querySelector('.site-footer');
+    var lift = footer
+      ? Math.ceil(Math.max(0, window.innerHeight - footer.getBoundingClientRect().top))
+      : 0;
     controls.forEach(function (control) {
+      control.style.setProperty('--to-top-lift', lift + 'px');
       if (active) {
         control.classList.add('is-visible');
       } else {
@@ -68,5 +80,6 @@
 
   sync();
   window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
   window.addEventListener('pageshow', sync);
 })();

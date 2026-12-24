@@ -1,16 +1,51 @@
 # Components：共享组件、主题与媒体规范
 
-共享资产位于 `assets/css/` 与 `assets/js/`：`tokens.css`、`base.css`、`card-row.css`、`card-grid.css`、`paper.css` 与 `theme-boot.js`、`theme.js`、`to-top.js`、`language.js`、`lightbox.js`。CSS 按 `tokens → base → card-row / card-grid → paper` 保序加载；`theme-boot.js` 在 `<head>` 样式前同步执行，其余脚本 `defer`。
+共享资产位于 `assets/css/` 与 `assets/js/`：`tokens.css`、`base.css`、`card-row.css`、`card-grid.css`、`paper.css` 与 `theme-boot.js`、`theme.js`、`nav.js`、`to-top.js`、`language.js`、`lightbox.js`。CSS 按 `tokens → base → card-row / card-grid → paper` 保序加载；`theme-boot.js` 在 `<head>` 样式前同步执行，其余脚本 `defer`。
 
 ## 1. 吸顶顶栏与双单按钮控件
 
-- **顶栏结构**：`position: sticky; top: 0; z-index: 30;`，背景 `var(--header-bg)` + `backdrop-filter: blur(10px)` + `border-bottom: 1px solid var(--border)`，高度 `3.5rem`，容器宽度统一 `var(--layout-width)`（`960px`）。`base.css` 同时支持两种左栏写法：`.header-left` 内组合 `.brand` + `.primary-nav`（单页站内锚点，`<= 960px` 隐藏）或 `.header-left` 内组合 `.brand` + `.header-links`（轻量外链，`<= 640px` 隐藏）；右侧 `.header-tools` 统一容纳语言与主题控件。`.section-head`（标题 + `::after` 尾线，或真实 `.section-rule` + `.section-more`，后者由 `:has(.section-rule)` 抑制 `::after` 以防双尾线）与 `.page-intro`（标题 / 副标题 / 底部细线）均已上收到共享 `base.css`。
+- **顶栏结构**：`position: sticky; top: 0; z-index: 30;`，背景 `var(--header-bg)` + `backdrop-filter: blur(10px)` + `border-bottom: 1px solid var(--border)`，高度 `3.5rem`，容器宽度统一 `var(--layout-width)`（`960px`）。`base.css` 同时支持两种左栏写法：`.header-left` 内组合 `.brand` + `.primary-nav`（单页站内锚点，`<= 720px` 隐藏并由 `.nav-toggle` + `.mobile-nav` 接管，见下）或 `.header-left` 内组合 `.brand` + `.header-links`（轻量外链，`<= 640px` 隐藏）；右侧 `.header-tools` 统一容纳语言、主题与移动端菜单按钮。`.section-head`（标题 + `::after` 尾线，或真实 `.section-rule` + `.section-more`，后者由 `:has(.section-rule)` 抑制 `::after` 以防双尾线）与 `.page-intro`（标题 / 副标题 / 底部细线）均已上收到共享 `base.css`。
 - **品牌印章（`.brand-mark`）**：全站左上角统一为 GitHub / Vercel 式反色实心 `8px` 圆角印章，固定 `1.75rem × 1.75rem`（`<= 600px` 为 `1.625rem`）；`background-color` 与 `border` 均为 `var(--action-bg)`、文字为 `var(--action-fg)`，hover 时底色与边框切到 `var(--action-hover)`——Light 下 `#18181B` 底白字（hover `#27272A`），Dark 下 `#F4F4F5` 底 `#0B0C0F` 字（hover `#D4D4D8`），已移除旧的 `--surface` 浅底 + 灰框样式。印内几何 `Z.` 以内联 SVG 渲染（`.brand-mark__svg { width: 100%; height: 100%; display: block; }`），圆点 `.brand-mark__dot` 在 Light 为 `#A1A1AA`、Dark 为 `#71717A`；该 `Z.` 造型与浏览器自适应 SVG Favicon（在 SVG 内用 `@media (prefers-color-scheme: dark)` 切换配色）同源。
 - **论文子页面包屑**：论文子页顶栏左侧固定保留实心 `.brand-mark` 印章（链接回组织主页），后接组织名与 `/ <ShortName>` 面包屑：分隔符 `.brand-sep`（`--text-muted`、`0.875rem`、`user-select: none`、`flex: none`）与当前论文简称 `.brand-page`（`--text-secondary`、`0.875rem` / `500`、`max-width: 14rem` 单行省略）；`<= 600px` 隐藏 `.brand-sep, .brand-page`，保证移动端顶栏不换行不拥挤。`.brand-back`（旧版返回箭头图标样式）仅作兼容保留，不再是论文子页的默认方案。
 - **防跨页抖动与锚点保护**：全局设置 `html { scrollbar-gutter: stable; }` 消除有/无滚动条页面切换时的水平偏移；主页与论文子页共用同一 `1.75rem × 1.75rem` 实心 `.brand-mark` 印章槽位，跨页跳转时顶栏不跳动；为带 `id` 的区块统一设置 `section[id], h2[id], main[id] { scroll-margin-top: 5rem; }`。
 - **右侧最多 2 个无框轻量单按钮**（`32×32px` 或紧凑幽灵按钮，hover 才显 `var(--hover-bg)`）：
   1. **语言切换链接**（多语站点启用）：默认英文在 `/`，中文在 `/zh/`；英文页显示 **`中`** 链向 `/zh/`，中文页显示 **`EN`** 链向 `/`，按钮固定 `min-width: 2.25rem` 居中对齐以实现视觉等宽。纯链接即可工作；`language.js` 作为渐进增强保留当前 `#hash`（`[data-lang-toggle]` + `data-target-base`，监听 `hashchange` / `pageshow`，不拦截点击、不写语言偏好；仅无 `#hash` 时用 `sessionStorage['folio.langScroll']` 做一次性滚动位置还原，见第 6 节）。**URL 即状态，不做自动语言重定向，杜绝首帧闪屏或链接劫持。**
   2. **三态主题单按钮**：单击按 `system → light → dark → system` 循环，内联 SVG 图标随状态切换为显示器 / 太阳 / 月亮；`[data-theme-toggle], .theme-toggle` 上的所有按钮共享同一偏好并同步更新（支持多按钮页面，如带侧栏或论文内嵌控件的场景）。实现见 [theme-boot.js](../assets/js/theme-boot.js) 与 [theme.js](../assets/js/theme.js)。
+
+### 1.1 移动端 `☰` 下拉菜单（`<= 720px`）
+
+- **断点与按钮**：`<= 720px` 隐藏 `.primary-nav`，`.nav-toggle` 由桌面默认的 `display: none` 切换为 `display: inline-flex; align-items: center; justify-content: center;`。按钮外观与 `.theme-toggle` 完全一致：`2rem × 2rem`、`border-radius: var(--radius-sm)`、无边框透明底、`color: var(--text-secondary)`，hover 切 `var(--text)` + `var(--hover-bg)`，图标 `1.125rem`，transition 仅 `color` / `background-color`（`--motion-fast`）。按钮放在 `.header-tools` 内，标记需带 `data-nav-toggle`、`aria-controls="<panel id>"`、`aria-expanded`、`data-label-open` / `data-label-close` 与 `[data-nav-icon="open"]` / `[data-nav-icon="close"]` 两个图标（关闭态显示 open `☰`，打开态显示 close 图标）。
+- **面板**：`.mobile-nav` 默认 `display: none`；`<= 720px` 且未带 `hidden` 时（`.mobile-nav:not([hidden])`）以 `position: absolute; top: 100%; left: 0; right: 0;` 紧贴 `.site-header`（`position: sticky` 即其定位祖先）下沿展开，`background-color: var(--bg)` + `border-bottom: 1px solid var(--border)`，`padding: 0.5rem 0 0.75rem`；绝对定位不参与顶栏高度计算，展开不撑开 `.site-header`。内部 `.mobile-nav__inner` 为 `display: flex; flex-direction: column;` 竖排，宽度与页面容器同轴（`min(100% - 3rem, var(--layout-width))`，`<= 600px` 为 `calc(100% - 2rem)`）；链接 `height: 2.5rem`、`padding: 0 0.5rem`、`border-radius: var(--radius-sm)`、`font-size: 0.9375rem`、`font-weight: 500`、`color: var(--text-secondary)`、`line-height: 1`、无下划线，hover 切 `var(--text)` + `var(--hover-bg)`。面板与链接之间不引入分隔线。打印时 `.nav-toggle`、`.mobile-nav` 与顶栏控件一并 `display: none !important`。
+- **`nav.js` 交互契约**（零依赖 IIFE，`defer` 加载）：绑定所有 `[data-nav-toggle]`，按按钮各自的 `aria-controls` 查找面板；页面无按钮时静默退出，`aria-controls` 缺失或面板不存在时安全跳过该按钮，已绑定的按钮不会被重复绑定。初始化时面板 `hidden`、`aria-expanded="false"`、open 图标显示 / close 图标隐藏、`title` 与 `aria-label` 取 `data-label-open`。点击按钮切换开合：以 `hidden` 属性切换面板，以 `[data-nav-icon="open"]` / `[data-nav-icon="close"]` 的 `hidden` 属性切换图标（`removeAttribute('hidden')` / `setAttribute('hidden', '')`），`aria-expanded` 同步为 `true` / `false`，`title` 与 `aria-label` 只读按钮自身的 `data-label-close`（打开）或 `data-label-open`（关闭）并写回；属性缺失或为空时保留原值，脚本不硬编码任何界面文案。关闭路径：点击面板内任意 `a` 后自动关闭（不拦截链接默认导航）；点击按钮与面板之外的区域自动关闭（按钮自身的点击由按钮处理器切换，外部监听识别到 target 在按钮内后跳过，不会重复误关）；打开时按 `Escape` 关闭并将焦点归还按钮（`button.focus()`）；`matchMedia('(min-width: 721px)')` 变为匹配（窗口拉宽超过 `720px`）时自动关闭且不归焦（兼容 `addEventListener('change')` 与旧版 `addListener` 回退）。多个按钮同时存在时最多只展开一个面板。
+- **标记示例**（`data-label-*` 文案与 `aria-label` 由站点按自身语言提供，示例中以 `…` 占位；图标为 16px 线性 SVG，`stroke: currentColor`）：
+
+```html
+<header class="site-header">
+  <div class="header-inner container">
+    <div class="header-left">
+      <a class="brand" href="/">…</a>
+      <nav class="primary-nav" aria-label="…">…</nav>
+    </div>
+    <div class="header-tools">
+      <button class="nav-toggle" type="button" data-nav-toggle
+              aria-controls="mobile-nav" aria-expanded="false"
+              aria-label="…" data-label-open="…" data-label-close="…">
+        <svg class="icon" data-nav-icon="open" aria-hidden="true" viewBox="0 0 24 24">…</svg>
+        <svg class="icon" data-nav-icon="close" aria-hidden="true" hidden viewBox="0 0 24 24">…</svg>
+      </button>
+      <!-- 语言切换与主题按钮 … -->
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="…" hidden>
+    <div class="mobile-nav__inner">
+      <a href="#about">…</a>
+      <a href="#publications">…</a>
+    </div>
+  </nav>
+</header>
+```
+
+  面板必须是 `.site-header` 的直接子元素（与 `.header-inner` 同级）才能相对顶栏绝对定位；`hidden` 属性由 `nav.js` 与 `aria-expanded` 同步维护，静态标记里预先写上可避免脚本执行前的闪现。下游引入 `nav.js` 时同样使用 `defer` 并随版本号刷新 `?v=`。
 
 ## 2. Zero-FOUC 防闪白与主题脚本契约
 
@@ -59,8 +94,9 @@
 - **响应式时间线（个人主页专属，留在下游页面样式）**：桌面端两列网格（左列固定等宽日期 `tabular-nums`，右列正文，无 Emoji）；**`@media (max-width: 600px)` 必须切为单列上下堆叠**（`grid-template-columns: 1fr; row-gap: 0.15rem;`），日期在上方小号显示、正文占满全宽。折叠 News 的展开按钮定稿为对称悬浮：`margin-left: calc(var(--timeline-date-width) + 1rem - 0.625rem)`、`padding: 0.375rem 0.625rem`，`<= 600px` 改为 `margin-left: -0.625rem`，使 hover 背景相对文字对称且与 News 文字列对齐。`.hero` / `.news-toggle` / `.timeline*` 属于页面专属布局，不写进共享 `base.css`。
 - **学术三线表（论文页 `.paper-table`）**：顶底 `1.5px solid var(--text)`、表头底 `1px solid var(--border-strong)`、`tabular-nums`，外包横向滚动容器。遵循「实验数据要么放完整对比三线表，要么不放孤立 KPI 卡片」原则。
 - **BibTeX**：`--bg-subtle` 底 + `1px solid var(--border)` + 标准 **2 空格缩进** + neutral 状态一键 Copy 按钮。
-- **返回顶部（`.to-top`，已上收 `base.css`）**：定稿样式常驻共享 `base.css`，适配 `[data-to-top]` 与 `#to-top` 两种挂载点（后者可能是链接，[to-top.js](../assets/js/to-top.js) 会取消链接默认行为，滚动不改写 URL / hash / 历史）。位置使用 `max(1.5rem, env(safe-area-inset-right/bottom, 0px))`，`<= 600px` 偏移为 `max(1rem, env(...))`；显隐通过 `opacity` + `visibility` + `pointer-events` 与 `is-visible` 类平滑过渡（`--motion-fast`），`prefers-reduced-motion` 下关闭过渡并改为即时跳转。滚动阈值 `320px`，用 `requestAnimationFrame` 合并滚动更新。
-- **打印样式（`@media print`）**：`base.css` 提供基础打印（隐藏 `.site-header`、`.theme-toggle`、`.lang-toggle`、`.to-top`、`.skip-link`，恢复白底黑字与无滤镜图框）；`card-row.css` / `card-grid.css` / `paper.css` 各自补充卡片不断页、白底图与表格 / BibTeX 展开等页面级规则。
+- **返回顶部（`.to-top`，已上收 `base.css`）**：定稿样式常驻共享 `base.css`，适配 `[data-to-top]` 与 `#to-top` 两种挂载点（后者可能是链接，[to-top.js](../assets/js/to-top.js) 会取消链接默认行为，滚动不改写 URL / hash / 历史）。右侧偏移使用 `max(1.5rem, env(safe-area-inset-right, 0px))`（`<= 600px` 为 `max(1rem, env(...))`）；底部偏移为 `bottom: calc(max(1.5rem, env(safe-area-inset-bottom, 0px)) + var(--to-top-lift, 0px));`（`<= 600px` 基础值 `1rem`），`bottom` **不参与** `transition`（transition 仅 `opacity` / `visibility` / `color` / `background-color` / `border-color`），滚动托起时不产生拖滞感。显隐通过 `opacity` + `visibility` + `pointer-events` 与 `is-visible` 类平滑过渡（`--motion-fast`），`prefers-reduced-motion` 下关闭过渡并改为即时跳转。滚动阈值 `320px`，用 `requestAnimationFrame` 合并滚动更新。
+- **`.to-top` 遇页脚自动停靠（`to-top.js`）**：`base.css` 已删除 `@media (max-width: 1088px)` 对 `.site-footer` 追加 `padding-bottom` 的硬撑规则，页脚全尺寸保持对称紧凑的 `padding: 1.75rem 0;`。`to-top.js` 每次 `sync()` 只查询一次 `.site-footer`，按 `Math.ceil(Math.max(0, window.innerHeight - footer.getBoundingClientRect().top))` 计算页脚已露出视口的高度（页脚未进入视口时为 `0`），并给每个 control 写入行内自定义属性 `--to-top-lift: <lift>px`（包括 `0px`）；`scroll`、`resize`（`{ passive: true }`，兼容手机地址栏伸缩）与 `pageshow` 都经 `schedule()` 合并到 `requestAnimationFrame`。效果是页脚进入视口时按钮随露出高度上移，滚到底时停在页脚上边缘上方（保留基础偏移）而不再被页脚遮挡，页脚也无需为按钮预留空白。
+- **打印样式（`@media print`）**：`base.css` 提供基础打印（隐藏 `.site-header`、`.theme-toggle`、`.lang-toggle`、`.nav-toggle`、`.mobile-nav`、`.to-top`、`.skip-link`，恢复白底黑字与无滤镜图框）；`card-row.css` / `card-grid.css` / `paper.css` 各自补充卡片不断页、白底图与表格 / BibTeX 展开等页面级规则。
 - **双语自定义 `404.html`**：静态站应附带同设计语言的极简 `404.html`（`noindex`、不列入 `sitemap.xml`、根绝对路径加载静态资源）；`.not-found-page` / `.not-found` / `__code` / `__title` / `__title-zh` / `__message` / `__actions` 已内置于共享 `base.css`，双语站点提供 `English Home` 与 `中文主页` 双入口按钮。
 - **静态资源缓存刷新（`?v=`）**：所有 CSS/JS 引用必须携带版本查询参数——纯静态站全站统一 `?v=x.y.z` 并在改动样式/脚本时同步递增，构建型站点使用基于文件内容的确定性 SHA-256 前 8 位 `?v=<hash>`，杜绝浏览器缓存旧样式与新 HTML 错配。
 

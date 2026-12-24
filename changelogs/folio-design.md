@@ -6,6 +6,22 @@
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-24
+
+### Added
+
+- **移动端 `☰` 下拉导航**：新增零依赖 `assets/js/nav.js`，绑定 `[data-nav-toggle]` 与 `aria-controls` 指向的 `.mobile-nav` 面板；文案只读按钮自身的 `data-label-open` / `data-label-close` 并写回 `title` / `aria-label`（缺失或为空保留原值），通过 `hidden` 属性切换 `[data-nav-icon="open|close"]` 图标并同步 `aria-expanded`。点击面板内链接、点击按钮与面板外部、打开时按 `Escape`（焦点归还按钮）以及 `matchMedia('(min-width: 721px)')` 匹配（拉宽超过 `720px`）都会自动关闭；无按钮静默退出，`aria-controls` 缺失或面板不存在安全跳过，不拦截链接导航，不硬编码界面文案。
+
+### Changed
+
+- **顶栏断点收紧与移动菜单样式**：`base.css` 将 `.primary-nav { display: none; }` 的断点由 `960px` 收紧为 `720px`；新增 `.nav-toggle`（桌面默认 `display: none`，`<= 720px` 为 `inline-flex` 居中，`2rem × 2rem`、`--radius-sm`、无边框透明底、`--text-secondary`，hover 切 `--text` + `--hover-bg`，图标 `1.125rem`，与 `.theme-toggle` 同款幽灵按钮）与 `.mobile-nav`（默认 `display: none`；`<= 720px` 且未带 `hidden` 时以 `position: absolute; top: 100%; left: 0; right: 0` 紧贴 sticky 顶栏下方展开，`background-color: var(--bg)` + `border-bottom: 1px solid var(--border)`，`padding: 0.5rem 0 0.75rem`，不撑开 `.site-header` 高度），内部 `.mobile-nav__inner` 竖排链接（`2.5rem` 高、`0 0.5rem` 内边距、`--radius-sm`、`0.9375rem` / `500`、`--text-secondary`，hover 切 `--text` + `--hover-bg`，无下划线）；`@media print` 隐藏 `.nav-toggle` 与 `.mobile-nav`。不改动 1.2.2 / 1.2.3 的视图过渡、品牌印章、顶栏留白与 `.header-links` / 面包屑响应式规则。
+- **`.to-top` 遇页脚自动停靠**：`base.css` 的 `.to-top` 底部偏移改为 `bottom: calc(max(1.5rem, env(safe-area-inset-bottom, 0px)) + var(--to-top-lift, 0px));`（`<= 600px` 基础值同步改为 `1rem`，保留 `bottom: 1.5rem;` / `bottom: 1rem;` 回退），`bottom` 不加入 `transition`（仍仅 opacity / visibility / color / background-color / border-color）。`to-top.js` 在 `sync()` 中按 `Math.ceil(Math.max(0, window.innerHeight - footer.getBoundingClientRect().top))` 计算 `.site-footer` 露出视口的高度并写入每个 control 的 `--to-top-lift`（无页脚或未露出时为 `0px`），新增 `resize`（`{ passive: true }`）监听经 `schedule()` 合并到 rAF，保留既有 `is-visible` 显隐、平滑滚动、减少动态、hash 不变与 `pageshow` 行为。
+- **规范与参考同步**：`SKILL.md` 升至 `1.2.4`，资产表补 `js/nav.js`，加载顺序与交付前自检补充移动端菜单与 `.to-top` 停靠要点；`references/components.md` 新增「移动端 `☰` 下拉菜单」契约与 HTML 标记示例，并更新顶栏断点、返回顶部与打印隐藏说明。
+
+### Removed
+
+- **页脚窄屏硬撑底边距**：删除 `base.css` 中 `@media (max-width: 1088px) { .site-footer { padding-bottom: calc(1.75rem + 2.5rem + 1.5rem); } }` 整段规则，`.site-footer` 全尺寸保持 `padding: 1.75rem 0;`，窄屏不再被撑到 `92px` 的 `padding-bottom`。
+
 ## [1.2.3] - 2026-12-24
 
 ### Changed
