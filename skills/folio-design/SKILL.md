@@ -4,7 +4,7 @@ description: 规定个人主页、科研/项目组织主页与单篇论文项目
 slug: folio-design
 displayName: Folio 设计规范
 summary: 面向个人主页（Researcher & Builder）、组织索引页与论文项目页的跨站极简设计系统，同时是个人及多个组织站点共享的单一设计底座源仓——960px/840px 统一轴线、中性灰阶、1px 细边、三态主题零闪白、默认英文双静态路由与三类页面蓝图，附统一分层的 tokens/base/card-row/card-grid/paper CSS、反色实心 `Z.` 品牌印章与论文子页面包屑、原生跨文档 View Transitions 纯淡化与主题 / Lightbox 柔和过渡，以及 theme-boot/theme/to-top/language/lightbox 脚本（切语言原地保留滚动位置），并通过 Tag 自动派发同步下游站点。
-version: "1.2.2"
+version: "1.2.3"
 author: Ztqing
 license: MIT
 homepage: https://github.com/Ztqing4Agents/Skills
