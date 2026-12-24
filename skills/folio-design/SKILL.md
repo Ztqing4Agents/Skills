@@ -4,7 +4,7 @@ description: 规定个人主页、科研/项目组织主页与单篇论文项目
 slug: folio-design
 displayName: Folio 设计规范
 summary: 面向个人主页（Researcher & Builder）、组织索引页与论文项目页的跨站极简设计系统，同时是个人及多个组织站点共享的单一设计底座源仓——960px/840px 统一轴线、中性灰阶、1px 细边、三态主题零闪白、默认英文双静态路由与三类页面蓝图，附统一分层的 tokens/base/card-row/card-grid/paper CSS、反色实心 `Z.` 品牌印章与论文子页面包屑、原生跨文档 View Transitions 纯淡化与主题 / Lightbox 柔和过渡，以及 theme-boot/theme/nav/to-top/language/lightbox 脚本（移动端 `☰` 下拉菜单、切语言原地保留滚动位置、返回顶部遇页脚自动停靠），并通过 Tag 自动派发同步下游站点。
-version: "1.2.5"
+version: "1.2.6"
 author: Ztqing
 license: MIT
 homepage: https://github.com/Ztqing4Agents/Skills
@@ -61,7 +61,7 @@ tags: [design-system, ui, web, dark-mode, academic, portfolio, css]
 - [ ] 全站严格只用标准字重 `400 / 500 / 600 / 700`；中文大标题 `letter-spacing` 收敛至 `-0.01em` 或 `0`
 - [ ] 全站可点击按钮统一 `8px` 圆角矩形，不可点击徽标统一 `0.75rem` 等宽全胶囊（主徽标浅蓝、次级标签中性灰，并排基线对齐）
 - [ ] 双语站点统一默认英文（`/`）+ 静态中文（`/zh/`），顶栏使用等宽 `中` ↔ `EN` 切换，URL 即状态，不做自动跳转闪屏
-- [ ] 全站顶栏统一使用反色实心 `.brand-mark` 印章（Light 黑底白字 / Dark 白底黑字，hover 取 `--action-hover`），内联几何 `Z.` SVG 圆点随主题变色；论文子页顶栏为实心印章 + `/ <ShortName>` 面包屑（`.brand-sep` / `.brand-page`），`<= 600px` 隐藏面包屑；`<= 720px` 隐藏 `.primary-nav`、显示 `.nav-toggle`，点击展开紧贴顶栏下方且不撑高顶栏的 `.mobile-nav` 面板（`nav.js`：链接点击 / 外部点击 / `Escape` 归焦 / 拉宽过 `720px` 自动关闭，打印隐藏）
+- [ ] 全站顶栏统一使用反色实心 `.brand-mark` 印章（Light 黑底白字 / Dark 白底黑字，hover 取 `--action-hover`），内联几何 `Z.` SVG 圆点随主题变色；顶栏文字统一 `0.875rem`（`.brand` / `.brand-sep` / `.brand-page` / `.primary-nav a` / `.header-links a` / `.lang-toggle`，保持 `500/600` 与 `line-height: 1.2`）；论文子页顶栏为实心印章 + `/ <ShortName>` 面包屑（`.brand-sep` / `.brand-page`），`.brand-page` 加粗深色（`600` / `--text`）、父级 `.brand` 经 `:has(.brand-page)` 降权为 `500` / `--text-secondary`（hover 恢复 `--text`），主页 `.brand` 保持 `600` / `--text`，`<= 600px` 隐藏面包屑；`<= 760px` 隐藏 `.primary-nav`、显示 `.nav-toggle`，点击展开紧贴顶栏下方且不撑高顶栏的 `.mobile-nav` 面板（`nav.js`：链接点击 / 外部点击 / `Escape` 归焦 / 拉宽过 `760px` 自动关闭，打印隐藏）
 - [ ] Light / Dark / System 三态单按钮循环正常；统一存储键 `folio.theme`，`<meta name="theme-color">` 置于 `theme-boot.js` 同步脚本之前且首帧同步；主题变更在 `<html>` 上派发 `folio:themechange`（`{ preference, resolved }`）
 - [ ] 白底科研图在 Light 下纯白无缝无双层边框（横向卡片由 `.paper-card__media` 整列承接白底），在 Dark 下容器整体降亮（`brightness(0.92) contrast(1.02)`）无灰边；Lightbox 放大同步展示图注
 - [ ] 共享 CSS 按 `tokens → base → card-row / card-grid → paper` 顺序加载，JS 中 `theme-boot` 内联同步、其余 `defer`；站点专属 Hero / Timeline 样式留在下游，不写进共享 `base.css`

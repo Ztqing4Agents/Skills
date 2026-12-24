@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+## [1.2.6] - 2026-12-24
+
+### Changed
+
+- **全顶栏文字统一 14px**：`base.css` 将 `.brand`、`.brand-sep`、`.brand-page`、`.primary-nav a`、`.header-links a` 的 `font-size` 统一为 `0.875rem`；`.lang-toggle` 在自身规则显式覆盖为 `font-size: 0.875rem; line-height: 1.2`（`<= 600px` 的移动端 `font-size` 覆盖同步为 `0.875rem`，保留 padding 覆盖），`.theme-toggle` 仅图标不受影响；`font-weight` 保持 `500/600`、`line-height` 保持 `1.2`，`.brand-mark` 与 `.mobile-nav__inner a`（`0.9375rem` / `line-height: 1`）不变。
+- **GitHub 式面包屑权重**：`.brand-page` 升为 `font-weight: 600`、`color: var(--text)`；新增 `.header-left:has(.brand-page) .brand { font-weight: 500; color: var(--text-secondary); }` 与 hover 恢复 `color: var(--text)` 的父级降权规则（仅存在 `.brand-page` 的论文子页生效，主页 `.brand` 保持 `600` / `--text`）；横向对齐公式仍为 `0.5rem + 0.75rem + 0.5rem = 1.75rem (28px)`，`.brand-page` 文字起点与主页 `.header-links a` 文字起点对齐。
+- **移动端导航断点 720px → 760px**：`base.css` 的 `@media (max-width: 720px)` 改为 `@media (max-width: 760px)`（相关注释 720/721 → 760/761）；`nav.js` 的 `DESKTOP_QUERY` 由 `(min-width: 721px)` 同步为 `(min-width: 761px)` 并更新注释；`.header-links` 640px、面包屑 600px、`.brand--home` 340px 等其它断点不变。
+- **规范与参考同步**：`SKILL.md` 升至 `1.2.6`，自检更新顶栏 14px、面包屑权重与 760px/761px 断点；`references/components.md` 与 `references/pages.md` 同步字号、权重与断点表述。
+
+### Removed
+
+- 旧 `720px` 顶栏收起断点与 `nav.js` 的 `min-width: 721px` 匹配条件已由 `760px` / `min-width: 761px` 替换。
+
 ## [1.2.5] - 2026-12-24
 
 ### Changed
