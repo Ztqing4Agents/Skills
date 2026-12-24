@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-24
+
+### Added
+
+- **原生跨文档视图过渡**：`base.css` 顶层声明 `@view-transition { navigation: auto; }`，`.site-header` 具名 `site-header`、`.to-top` 具名 `to-top`；`root` / `site-header` / `to-top` 的 `::view-transition-old/new` 统一 `160ms ease-out` 纯 cross-fade（不写 `transform` / `translate` / `scale`），`prefers-reduced-motion: reduce` 下对 `::view-transition-group/old/new(*)` 设置 `animation: none !important`。
+- **Lightbox 纯透明度淡入**：`paper.css` 为 `.lightbox[open]` 增加 `opacity: 1; transition: opacity 150ms ease-out;` 与相邻 `@starting-style { .lightbox[open] { opacity: 0; } }`，首次打开从 0 → 1 淡入、无位移缩放；`prefers-reduced-motion: reduce` 下 `opacity: 1; transition: none;` 直接可见，既有打印隐藏与关闭行为不变。
+- **切语言一次性滚动位置恢复**：`language.js` 在保留 `#hash` 同步（load / `hashchange` / `pageshow`）的基础上，点击 `[data-lang-toggle]` 且 `!location.hash && Math.round(window.scrollY) > 0` 时写入 `sessionStorage['folio.langScroll']`（`String(Math.round(scrollY))`）；无 `#hash` 初始化时读取并立即 `removeItem`，仅对 `/^\d+$/` 且 `> 0` 的合法正整数以 `window.scrollTo({ top: y, left: 0, behavior: 'instant' })` 恢复（异常回退 `window.scrollTo(0, y)`）；不存储语言偏好、不做自动重定向，`sessionStorage` 访问全部带 `try/catch`。
+
+### Changed
+
+- **主题切换门控视图过渡**：`theme.js` 仅在用户主动点击主题按钮、`document.startViewTransition` 可用、实际解析配色发生变化（`nextResolved !== prevResolved`）且未开启 `prefers-reduced-motion: reduce` 时，用 `document.startViewTransition(function () { renderTheme(preference); })` 包裹同步 `renderTheme(preference)`；先持久化 `folio.theme`，`try/catch` 捕获 API 异常并回退直接渲染，`transition.finished.catch(function () {})` 吞掉高频连点中止产生的 `AbortError`。首屏初始化、系统主题变化、跨标签 `storage` 同步与 `FolioTheme.refresh()` / `refreshLabels()` 保持瞬时渲染；既有 API、`folio:themechange` 事件、选择器与 `data-label-*` 文案契约不变。
+- **规范与参考同步**：`references/components.md` 补充跨文档 View Transitions、主题门控过渡、切语言一次性滚动还原、Lightbox `@starting-style` 淡入，以及下游 `<head>` 可直接参考的保守型 `speculationrules` 预取 JSON 示例；`SKILL.md` 升至 `1.2.2` 并同步 summary 与交付前自检项。
+
 ## [1.2.1] - 2026-12-23
 
 ### Added

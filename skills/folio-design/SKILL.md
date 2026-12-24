@@ -3,8 +3,8 @@ name: folio-design
 description: 规定个人主页、科研/项目组织主页与单篇论文项目页的统一极简设计系统（Light / Dark / System 三态主题、中性灰阶 Token、单按钮顶栏控件、统一徽标与按钮语义、白底科研图浅深色适配、单列排版与无障碍规范），并作为个人与多个组织站点共享的单一设计底座源仓。用于新建、重构或审查个人主页、学术/开源组织主页、论文项目页或极简技术文档站，使多仓库站点共享同一套克制且主流的视觉语言与同一份 CSS/JS 资产。
 slug: folio-design
 displayName: Folio 设计规范
-summary: 面向个人主页（Researcher & Builder）、组织索引页与论文项目页的跨站极简设计系统，同时是个人及多个组织站点共享的单一设计底座源仓——960px/840px 统一轴线、中性灰阶、1px 细边、三态主题零闪白、默认英文双静态路由与三类页面蓝图，附统一分层的 tokens/base/card-row/card-grid/paper CSS、反色实心 `Z.` 品牌印章与论文子页面包屑，以及 theme-boot/theme/to-top/language/lightbox 脚本，并通过 Tag 自动派发同步下游站点。
-version: "1.2.1"
+summary: 面向个人主页（Researcher & Builder）、组织索引页与论文项目页的跨站极简设计系统，同时是个人及多个组织站点共享的单一设计底座源仓——960px/840px 统一轴线、中性灰阶、1px 细边、三态主题零闪白、默认英文双静态路由与三类页面蓝图，附统一分层的 tokens/base/card-row/card-grid/paper CSS、反色实心 `Z.` 品牌印章与论文子页面包屑、原生跨文档 View Transitions 纯淡化与主题 / Lightbox 柔和过渡，以及 theme-boot/theme/to-top/language/lightbox 脚本（切语言原地保留滚动位置），并通过 Tag 自动派发同步下游站点。
+version: "1.2.2"
 author: Ztqing
 license: MIT
 homepage: https://github.com/Ztqing4Agents/Skills
@@ -67,3 +67,4 @@ tags: [design-system, ui, web, dark-mode, academic, portfolio, css]
 - [ ] 共享 CSS 按 `tokens → base → card-row / card-grid → paper` 顺序加载，JS 中 `theme-boot` 内联同步、其余 `defer`；站点专属 Hero / Timeline 样式留在下游，不写进共享 `base.css`
 - [ ] 375px 移动端时间线自动改为单列上下堆叠、论文正文切回左对齐、卡片短按钮保持横向 `wrap`，无横向溢出
 - [ ] 全站启用 `html { scrollbar-gutter: stable; }` 防抖；补齐 `og:image`、双语自定义 `404.html` 与静态资源 `?v=` 版本缓存刷新，清理未引用旧图标与非站点部署文件
+- [ ] 原生跨文档视图过渡默认开启（`@view-transition { navigation: auto; }`，`.site-header` / `.to-top` 具名，160ms ease-out 纯淡化）；主题切换仅在用户点击且 resolved 配色实际变化、支持 `document.startViewTransition` 且未开启 reduced-motion 时柔化，首屏 / storage / 系统变更保持瞬时；Lightbox 首次打开 150ms ease-out 纯 opacity 淡入；切语言无 `#hash` 时一次性恢复滚动位置（不存语言偏好），reduced-motion 下上述动画全部禁用
