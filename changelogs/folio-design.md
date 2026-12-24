@@ -6,6 +6,15 @@
 
 ## [Unreleased]
 
+## [1.2.7] - 2026-12-24
+
+### Changed
+
+- **桌面端品牌印章与间距比例**：`base.css` 的 `.brand` `gap` 由 `0.5rem` 放宽为 `0.625rem`（10px）；`.brand-mark` 由 `1.75rem × 1.75rem`（28px）/ `var(--radius-sm)`（8px）调整为 `1.5rem × 1.5rem`（24px）/ `border-radius: 6px`。`.lang-toggle` 的 `line-height: 1.2`（与 `font-size: 0.875rem`）在 v1.2.6 已就位，本版核对确认 computed 行高 `1.2`，无需重复添加。
+- **移动端下拉菜单左轴对齐**：`@media (max-width: 760px)` 内 `.mobile-nav__inner a` 增加 `margin-inline: -0.5rem;`，与 `padding: 0 0.5rem` 形成负边距补偿，使菜单文字左缘与 `.brand-mark` 左缘严格同轴（760px 下同轴于 24px，`<= 600px` 同轴于 16px）；`height: 2.5rem`、`font-size: 0.9375rem`、`line-height: 1` 等保持不变。
+- **`<= 600px` 移动端细节收口**：`.brand` `gap` 由 `0.4rem` 改为 `0.5rem`（8px），保留 `font-size: 0.875rem`；`.brand-mark` 由 `1.625rem` 改为 `1.375rem`（22px）并显式 `border-radius: 5px`（保留 `font-size: 0.75rem`）；`.lang-toggle` 保持 `font-size: 0.875rem`（14px）与 `padding: 0 0.4375rem`（无 `0.75rem` 残留）；新增 `.header-left:has(.brand-page) .brand { font-weight: 600; color: var(--text); }`，在隐藏 `.brand-sep, .brand-page` 时让论文页左上角组织名恢复完整主品牌字重与颜色（hover 仍为 `--text`，主页不受影响）。
+- **规范与参考同步**：`SKILL.md` 升至 `1.2.7` 并补充品牌比例、`<= 600px` 恢复与移动菜单同轴自检；`references/components.md` 同步 `.brand-mark` 尺寸/圆角、`.brand` gap、桌面论文页 `32px` 与主页 `28px` 的横向起点差异（不再绝对相等，另有约 1px 字重文本宽度差异）、`<= 600px` 父级 `.brand` 恢复 `600` / `--text` 及 `.mobile-nav__inner a` 的 `margin-inline: -0.5rem` 同轴说明。
+
 ## [1.2.6] - 2026-12-24
 
 ### Changed
