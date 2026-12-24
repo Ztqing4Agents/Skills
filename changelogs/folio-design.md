@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [1.2.5] - 2026-12-24
+
+### Changed
+
+- **顶栏面包屑与导航对齐微调**：`base.css` 的 `.brand-sep` 增加 `width: 0.75rem; text-align: center;`，字号与行高改为 `0.9375rem` / `1.2`（`0.5rem + 0.75rem + 0.5rem = 1.75rem`，斜杠居中，论文页 `.brand-page` 起点与主页 `.header-links a` 起点精确对齐）；`.brand-page` 字号由 `0.875rem` 改为 `0.9375rem`，与 `.brand`、`.brand-sep` 同字号同行高；`.primary-nav a` 与 `.header-links a` 字号保持 `0.8125rem`，仅 `line-height` 由 `1` 改为 `1.2` 修正垂直视觉微下沉。不改 HTML 模板、`.brand`、`.header-left`、导航外边距、`.brand-mark` 与响应式规则。
+
 ## [1.2.4] - 2026-12-24
 
 ### Added
