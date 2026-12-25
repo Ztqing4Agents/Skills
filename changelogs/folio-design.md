@@ -6,6 +6,17 @@
 
 ## [Unreleased]
 
+## [1.2.9] - 2026-12-25
+
+### Added
+
+- **工程卡片品牌图标**：`card-grid.css` 新增可选的 `.project-card__icon`，以及 `.project-card__title--with-icon` / `.project-card__title a:has(> .project-card__icon)` 的 `inline-flex` 对齐规则。图标作为标题链接文字左侧的直接子元素，与文字垂直居中、间距 `0.5rem`；图标不收缩，`22×22px`、圆角 `6px`、`1px solid var(--border)` 细描边并 `object-fit: cover`，避免暗底图标在暗色主题中融底。普通卡片与既有标题下划线样式保持不变。
+
+### Changed
+
+- **按钮主次语义**：`SKILL.md` 明确列表中仅指向自有专题页（Project / 论文页）的卡片按钮使用 `.btn-primary`（实心），所有跳往 GitHub、npm、SkillHub、Springer、IEEE 等第三方外部平台的按钮统一使用 `.btn-secondary`（描边）；专题页 Hero 顶部可保留 1 个 `.btn-primary` 主行动按钮。
+- **规范同步**：`SKILL.md` 升至 `1.2.9`，补充卡片品牌图标须统一使用同源托管 SVG、`22×22px` 尺寸与 `1px var(--border)` 细描边的约定及对应 HTML 示例，并纳入交付前自检。
+
 ## [1.2.8] - 2026-12-25
 
 ### Added

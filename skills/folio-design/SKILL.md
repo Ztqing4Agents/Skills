@@ -3,8 +3,8 @@ name: folio-design
 description: 规定个人主页、科研/项目组织主页与单篇论文项目页的统一极简设计系统（Light / Dark / System 三态主题、中性灰阶 Token、单按钮顶栏控件、统一徽标与按钮语义、白底科研图浅深色适配、单列排版与无障碍规范），并作为个人与多个组织站点共享的单一设计底座源仓。用于新建、重构或审查个人主页、学术/开源组织主页、论文项目页或极简技术文档站，使多仓库站点共享同一套克制且主流的视觉语言与同一份 CSS/JS 资产。
 slug: folio-design
 displayName: Folio 设计规范
-summary: 面向个人主页（Researcher & Builder）、组织索引页与论文项目页的跨站极简设计系统，同时是个人及多个组织站点共享的单一设计底座源仓——960px/840px 统一轴线、中性灰阶、1px 细边、三态主题零闪白、默认英文双静态路由与三类页面蓝图，附统一分层的 tokens/base/card-row/card-grid/paper CSS、工程卡片元信息与安装条、双主题图片与暗底灯箱、反色实心 `Z.` 品牌印章与论文子页面包屑、原生跨文档 View Transitions 纯淡化与主题 / Lightbox 柔和过渡，以及 theme-boot/theme/nav/to-top/language/lightbox 脚本（移动端 `☰` 下拉菜单、切语言原地保留滚动位置、返回顶部遇页脚自动停靠），并通过 Tag 自动派发同步下游站点。
-version: "1.2.8"
+summary: 面向个人主页（Researcher & Builder）、组织索引页与论文项目页的跨站极简设计系统，同时是个人及多个组织站点共享的单一设计底座源仓——960px/840px 统一轴线、中性灰阶、1px 细边、三态主题零闪白、默认英文双静态路由与三类页面蓝图，附统一分层的 tokens/base/card-row/card-grid/paper CSS、工程卡片品牌图标、元信息与安装条、双主题图片与暗底灯箱、按钮主次语义、反色实心 `Z.` 品牌印章与论文子页面包屑、原生跨文档 View Transitions 纯淡化与主题 / Lightbox 柔和过渡，以及 theme-boot/theme/nav/to-top/language/lightbox 脚本（移动端 `☰` 下拉菜单、切语言原地保留滚动位置、返回顶部遇页脚自动停靠），并通过 Tag 自动派发同步下游站点。
+version: "1.2.9"
 author: Ztqing
 license: MIT
 homepage: https://github.com/Ztqing4Agents/Skills
@@ -56,6 +56,20 @@ tags: [design-system, ui, web, dark-mode, academic, portfolio, css]
 - **加载顺序**：CSS 保序加载 `tokens → base → card-row / card-grid → paper`（按页面需要选用 card-row / card-grid / paper）；JS 中 `theme-boot` 在 `<head>` 样式之前同步执行（Zero-FOUC），`theme.js`、`nav.js`、`to-top.js`、`language.js`、`lightbox.js` 使用 `defer` 异步加载。
 - **边界与校验**：禁止手改 `vendor/folio-design/`；站点专属布局（如个人主页 Hero / Timeline）与内容数据留在下游。同步失败不静默，下游需校验版本 / 文件哈希并提交更新。
 
+## 卡片与按钮约定
+
+- **列表卡片按钮的主次语义**：仅指向自有专题页（Project 页 / 论文页）的按钮使用 `.btn-primary`（实心）；所有跳往第三方外部平台（GitHub、npm、SkillHub、Springer、IEEE 等）的按钮统一使用 `.btn-secondary`（描边）。专题页 Hero 顶部可保留 1 个 `.btn-primary` 主行动按钮；主次由跳转目标决定，不按按钮文字或平台名气决定。
+- **工程卡片品牌图标（`card-grid.css`）**：可选的 `.project-card__icon` 放在 `.project-card__title a` 内、标题文字左侧，与文字垂直居中。图标统一使用同源托管的 SVG（不使用第三方热链或 Emoji 替代），视觉尺寸 `22×22px`，圆角 `6px`，带 `1px solid var(--border)` 细描边，避免暗底图标在暗色主题中融底；`object-fit: cover`。标题链接含直接子元素图标时由 `a:has(> .project-card__icon)` 自动变为 `inline-flex`，也可在标题上添加 `.project-card__title--with-icon`；无图标卡片保持原排版。
+
+```html
+<h3 class="project-card__title project-card__title--with-icon">
+  <a href="project.html">
+    <img class="project-card__icon" src="assets/icons/project.svg" width="22" height="22" alt="">
+    项目名称
+  </a>
+</h3>
+```
+
 ## v1.2.8 新增约定
 
 - **工程卡片（`card-grid.css`）**：保留 `.project-card__head`；可按需在标题区前加 `.project-card__meta`，其两端对齐，右侧以 `.project-card__stat` 展示等宽、等宽数字的微指标。`.project-card__title a` 使用与 `.paper-card__title a` 相同的 1px hover 下划线。`.project-card__install` 是可横向滚动的单行命令条：`<code>` 或 `.project-card__command` 放等宽命令，右侧放带 `aria-label` 的 `<button type="button">` 与 `.icon` 复制图标（脚本按站点需要接入）。三条都独立选用。
@@ -87,11 +101,13 @@ tags: [design-system, ui, web, dark-mode, academic, portfolio, css]
 
 - [ ] 全站严格只用标准字重 `400 / 500 / 600 / 700`；中文大标题 `letter-spacing` 收敛至 `-0.01em` 或 `0`
 - [ ] 全站可点击按钮统一 `8px` 圆角矩形，不可点击徽标统一 `0.75rem` 等宽全胶囊（主徽标浅蓝、次级标签中性灰，并排基线对齐）
+- [ ] 列表卡片中仅指向自有专题页（Project / 论文页）的按钮使用 `.btn-primary` 实心样式，跳往 GitHub、npm、SkillHub、Springer、IEEE 等第三方平台的按钮统一 `.btn-secondary` 描边；专题页 Hero 顶部可保留 1 个 `.btn-primary` 主行动按钮
 - [ ] 双语站点统一默认英文（`/`）+ 静态中文（`/zh/`），顶栏使用等宽 `中` ↔ `EN` 切换，URL 即状态，不做自动跳转闪屏
 - [ ] 全站顶栏统一使用反色实心 `.brand-mark` 印章（Light 黑底白字 / Dark 白底黑字，hover 取 `--action-hover`；桌面 `1.5rem × 1.5rem` / `6px` 圆角，`<= 600px` 为 `1.375rem × 1.375rem` / `5px` 圆角），内联几何 `Z.` SVG 圆点随主题变色；顶栏文字统一 `0.875rem`（`.brand` / `.brand-sep` / `.brand-page` / `.primary-nav a` / `.header-links a` / `.lang-toggle`，保持 `500/600` 与 `line-height: 1.2`；`.brand` gap 桌面 `0.625rem`、`<= 600px` `0.5rem`）；论文子页顶栏为实心印章 + `/ <ShortName>` 面包屑（`.brand-sep` / `.brand-page`），`.brand-page` 加粗深色（`600` / `--text`）、父级 `.brand` 经 `:has(.brand-page)` 降权为 `500` / `--text-secondary`（hover 恢复 `--text`），主页 `.brand` 保持 `600` / `--text`，`<= 600px` 隐藏面包屑并让父级 `.brand` 恢复 `600` / `--text`；`<= 760px` 隐藏 `.primary-nav`、显示 `.nav-toggle`，点击展开紧贴顶栏下方且不撑高顶栏的 `.mobile-nav` 面板（`nav.js`：链接点击 / 外部点击 / `Escape` 归焦 / 拉宽过 `760px` 自动关闭，打印隐藏；菜单链接 `margin-inline: -0.5rem` 抵消左内边距，文字左缘与 `.brand-mark` 左缘同轴）
 - [ ] Light / Dark / System 三态单按钮循环正常；统一存储键 `folio.theme`，`<meta name="theme-color">` 置于 `theme-boot.js` 同步脚本之前且首帧同步；主题变更在 `<html>` 上派发 `folio:themechange`（`{ preference, resolved }`）
 - [ ] 白底科研图在 Light 下纯白无缝无双层边框（横向卡片由 `.paper-card__media` 整列承接白底），在 Dark 下容器整体降亮（`brightness(0.92) contrast(1.02)`）无灰边；Lightbox 放大同步展示图注
 - [ ] 双主题图片按 `[data-theme="dark"]` 成对切换；暗底图灯箱标 `data-lightbox-surface="theme"`，切换图片时只对主题图去白底与降亮滤镜；工程卡片的可选元信息、微指标、标题下划线与安装条不改变既有 `.project-card__head`
+- [ ] 工程卡片可选 `.project-card__icon` 位于标题链接内文字左侧并垂直居中，统一同源托管 SVG、`22×22px`、圆角 `6px`、带 `1px solid var(--border)` 细描边；普通标题不强制加图标
 - [ ] 共享 CSS 按 `tokens → base → card-row / card-grid → paper` 顺序加载，JS 中 `theme-boot` 内联同步、其余 `defer`；站点专属 Hero / Timeline 样式留在下游，不写进共享 `base.css`
 - [ ] 375px 移动端时间线自动改为单列上下堆叠、论文正文切回左对齐、卡片短按钮保持横向 `wrap`，无横向溢出
 - [ ] 全站启用 `html { scrollbar-gutter: stable; }` 防抖；补齐 `og:image`、双语自定义 `404.html` 与静态资源 `?v=` 版本缓存刷新，清理未引用旧图标与非站点部署文件
