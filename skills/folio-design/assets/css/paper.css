@@ -440,6 +440,13 @@ html.lightbox-open {
   border-radius: var(--radius-md);
 }
 
+/* Opt-in to the active palette instead of the white research-figure sheet and filter. */
+.lightbox__frame--theme,
+[data-theme="dark"] .lightbox__frame--theme {
+  background-color: var(--surface);
+  filter: none;
+}
+
 .lightbox__frame .lightbox__image {
   width: auto;
   height: auto;

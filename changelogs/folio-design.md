@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+## [1.2.8] - 2026-12-25
+
+### Added
+
+- **工程卡片元信息与安装条**：`card-grid.css` 新增可选的 `.project-card__meta` / `.project-card__stat`，提供两端对齐的微指标行与 hover 高亮；`.project-card__title a` 与论文卡片标题一致，hover 显示 1px 细下划线并过渡颜色和下划线；新增 `.project-card__install` 单行安装条，支持等宽命令、条内横向滚动和右侧复制图标按钮，能在浅/暗主题与打印模式下恢复清晰的白底黑字。保留既有 `.project-card__head` 及卡片悬停边框行为。
+- **双主题图片开关**：`base.css` 新增 `.theme-img--light` / `.theme-img--dark`，严格由 `[data-theme="dark"]` 控制成对图片的显隐，不额外响应 `prefers-color-scheme`。
+- **暗底灯箱**：`lightbox.js` 在打开时根据触发图像的 `data-lightbox-surface="theme"` 添加或移除 `.lightbox__frame--theme`；`paper.css` 在浅/暗主题下都为主题图框使用 `var(--surface)` 并清除白底降亮滤镜，普通科研图保持原样式。
+
+### Changed
+
+- **规范同步**：`SKILL.md` 升至 `1.2.8`，`references/components.md` 与 `references/pages.md` 补充上述类名、标记约定与使用边界；本版未修改 `sync-targets.json`。
+
 ## [1.2.7] - 2026-12-24
 
 ### Changed
