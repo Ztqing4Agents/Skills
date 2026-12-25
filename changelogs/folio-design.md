@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [1.2.10] - 2026-12-25
+
+### Changed
+
+- **工程卡片内部节奏与按钮间距对齐**：`card-grid.css` 将 `.project-card` 的 `padding: 1.5rem` 调整为 `padding: 1.375rem 1.5rem`（上下 `22px`、左右 `24px`），`<= 640px` 保持 `padding: 1.25rem` 不变；`.project-card__meta` 的 `margin-bottom` 由 `0.625rem` 调为 `0.75rem`（`10px → 12px`，对齐 `.paper-card__title` 的 `margin-top: 0.75rem`）；`.project-card__summary` 的 `margin` 由 `0.75rem 0 0` 调为 `0.5rem 0 0`（上距 `12px → 8px`，对齐 `.paper-card__title` 的 `margin-bottom: 0.5rem`）；`.project-card__actions` 的 `gap` 由 `0.5rem` 调为 `0.625rem`（`8px → 10px`，对齐 `.paper-card__actions` 的 `gap: 0.625rem`）。
+- **同步范围**：两套卡片现在共享相同的内边距、标题前后留白和按钮间距比例；本版只编辑 `card-grid.css`、`SKILL.md` 与变更日志，不修改 `card-row.css`，`ztqing4sci.github.io` 消费的共享样式保持原样。
+
 ## [1.2.9] - 2026-12-25
 
 ### Added
