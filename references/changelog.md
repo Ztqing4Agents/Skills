@@ -4,7 +4,7 @@
 
 ## 结构
 
-模板：[assets/changelog.template.md](../../assets/changelog.template.md)。形状固定为：
+模板：[assets/changelog.template.md](../assets/changelog.template.md)。形状固定为：
 
 1. `# Changelog` 抬头说明（注明记录 notable changes 并链接 Keep a Changelog 与 SemVer）；
 2. `## [Unreleased]` 恒在最上，暂存未发布改动；

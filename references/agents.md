@@ -39,12 +39,12 @@ README 给人：quick start、项目描述。AGENTS.md 给 agent：那些「会�
 
 **「文档地图」是关键增量**：agent 每次都是新会话，它不缺命令（缺了会报错），缺的是「真相在哪几个文件」。有这张表，它就不必盲读几百行 spec。地图里列的路径必须真实存在——门禁 G8 查这个。
 
-模板：[assets/agents.template.md](../../assets/agents.template.md)。
+模板：[assets/agents.template.md](../assets/agents.template.md)。
 
 ## 铁律
 
 - **每条都要可执行**：「代码要整洁」不可执行；「提交前跑 `npm run check`」可执行。
-- **超过体量线 = 在塞领土。** 该做的是把内容送进契约文档，把指针留在文档地图里（体量线见 [layout.md](../workflow/layout.md) 的「档位与行数线」，门禁 G10 告警）。
+- **超过体量线 = 在塞领土。** 该做的是把内容送进契约文档，把指针留在文档地图里（体量线见 [layout.md](layout.md) 的「档位与行数线」，门禁 G10 告警）。
 - **不写**：实现细节、架构长文、变更历史、待办列表、教程。
 - **多工具共存只留一个真源**：新建项目默认推荐跨厂商的 `AGENTS.md`；若存量仓库已使用 `CLAUDE.md` / `GEMINI.md` / `.cursorrules` 等，**保留既有文件为主真源**，其余工具入口用软链或一句指针（如 `详见 CLAUDE.md`）指向主文件，绝不维护两份独立正文。
 

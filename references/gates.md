@@ -23,14 +23,14 @@
 
 ## 脚本用法与配置
 
-`check-docs.mjs` 零依赖（Node 18+）、ESM，运行时仅此文件；`check-docs.selftest.mjs` 仅留源仓开发自测。临时检查直接运行；接入 CI 时项目 `scripts/` **只复制 `check-docs.mjs`**、不放 selftest。
+`check-docs.mjs` 零依赖（Node 18+）、ESM，运行时仅此文件。自测在源仓 `tests/dev-docs-standards/check-docs.selftest.mjs`，不随技能包发布。临时检查直接运行；接入 CI 时项目 `scripts/` **只复制 `check-docs.mjs`**、不放 selftest。
 
 ```bash
 node <skill-dir>/scripts/check-docs.mjs --root <repo>   # 检查仓库
 node <skill-dir>/scripts/check-docs.mjs --json          # {red,warn,skip}
-node <skill-dir>/scripts/check-docs.mjs --selftest      # 源仓开发自测
+node <skill-dir>/scripts/check-docs.mjs --selftest      # 动态加载源仓自测（tests/）
 node <skill-dir>/scripts/check-docs.mjs --help          # 用法与闸
-node <skill-dir>/scripts/check-docs.selftest.mjs        # 源仓自测入口（等价）
+node tests/dev-docs-standards/check-docs.selftest.mjs   # 源仓自测入口（等价）
 ```
 
 输出契约：每行 `路径:行号 G<n> <red|warn> <原因>`（skip 为 `- G<n> skip <原因>`），末行 `docs-standards: N red, M warn, K skip`；有 red 则 exit 1，参数错 exit 2。
