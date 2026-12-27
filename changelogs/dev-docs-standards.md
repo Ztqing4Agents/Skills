@@ -10,24 +10,19 @@
 
 ### Added
 
-- **新增文档体系重构协议**：`references/workflow/refactor.md` 定义五条量化重构触发器（契约体量或份数超线、压行绕门禁、墓碑与编年史、大版本或核心架构重构节点、旧编号与多套门禁锁死），命中两条及以上时应主动提议重构；并给出四步流水线：清墓碑 → 删镜像 → 合并碎片 → 换语义锚点，另附完成后验证与回归检查清单。
-- **补齐内核原则「机器真源优先（Machine-Readable Truth First）」**：`SKILL.md` 的「内核原则」与 `references/docs/spec.md`、`references/docs/reference.md` 同步补入——凡已有 TS 类型、JSON 基线、CSS Token、代码常量表或自动化测试守卫的事实，文档只写指针与设计意图 / 不变量，严禁手抄枚举或用例清单。
-- **门禁新增字节上限与反压行告警（G10 / G11）**：`LIMITS` 新增 UTF-8 字节默认上限（`AGENTS.md` 6 KB、契约 15 KB、规范 20 KB、参考 30 KB）与单行长度阈值 `maxLineLength` 400 字符，均可在 `.docs-standards.json` 的 `limits` 中覆盖；剥离围栏代码块、HTML 注释与纯 URL 后按 Unicode 码点逐行计长，超长单行记 `warn` 提示疑似压行绕门禁。
-- **腐化清单增补两条信号**：`references/workflow/doc-rot.md` 新增第 11 条「代码/测试镜像膨胀」（逐函数抄 `file-map`、逐条抄自动化测试用例清单 → 删枚举，只留模块边界与测试命令）与第 12 条「压行变形绕门禁」（行数合规但单行超长、字节密度畸高 → 触发 `refactor.md` 重构）。
-- **补充拆分后的正 / 负向自测**：新增字节上限（含 `limits` 覆盖与非法值回退）、单行超长告警（围栏 / 纯 URL 不误报、可配置）、G4 松绑形态（领域分节通过、缺范围说明红、缺验收 / 验证入口红、`真源:` 可执行验证通过、三节兼容）等用例；`check-docs.selftest.mjs` 仅留在 Skill 源仓用于开发自测与门禁自身校验，`<skill-dir>/scripts/check-docs.mjs --selftest` 仍保持命令兼容。
+- **文档体系重构协议与腐化信号增补**：新增 `references/workflow/refactor.md`，以五条量化重构触发器（契约总字节数超过核心业务源码的 30% 或同目录契约超过 8 份、压行绕门禁（平均行长 > 120 字节或多处 > 400 字符单行）、墓碑与编年史、大版本 `x.0.0` 或核心架构大重构节点、被旧自增编号锁死或多套文档门禁 / 规范副本并存）判定何时应主动提议重构（命中两条及以上），给出「清墓碑 → 删镜像 → 合并碎片 → 换语义锚点」四步流水线及完成后验证与回归清单；`SKILL.md` 任务路由挂入该协议，`references/workflow/doc-rot.md` 同步增补第 11 条「代码/测试镜像膨胀」（逐函数 `file-map`、逐条测试用例清单 → 删枚举，只留模块边界与测试命令）与第 12 条「压行变形绕门禁」（行数合规但单行超长、字节密度畸高 → 转 `refactor.md` 重构而非继续压缩）。
+- **「机器真源优先（Machine-Readable Truth First）」原则**：在 `SKILL.md`「内核原则」与 `references/docs/spec.md`、`references/docs/reference.md` 补入，凡已有 TS 类型、JSON 基线、CSS Token、代码常量表或自动化测试守卫的事实，文档只写指针、设计意图与不变量，严禁手抄枚举、常量值表或用例清单；`reference.md` 仅保留外部参考特有部分（OpenAPI / JSON Schema / `.d.ts` / 外部基线只写指针、不变量与重跑验证命令，不手抄字段与错误码枚举），通用原则链回 `spec.md`。
+- **G10 / G11 双重体量度量、反压行告警与 G4 松绑**：`LIMITS` 新增 UTF-8 字节默认上限（`AGENTS.md` 6 KB、契约 15 KB、规范 20 KB、参考 30 KB）与单行长度阈值 `maxLineLength` 400 字符，均可在 `.docs-standards.json` 的 `limits` 中覆盖；剥离围栏代码块、HTML 注释与纯 URL 后按 Unicode 码点逐行计长，超长单行记 `warn` 提示疑似压行绕门禁；`references/workflow/layout.md` 的唯一常量表扩为行数 / 字节 / 反压行三列并标明可覆盖键名，README 仍只受 G13 行数约束，不做字节与反压行检查；G4 不再强制 `## 条款`，改为校验范围说明（`## 范围` 或以「范围」开头的二级标题，或标题后、首个 `##` 前的非空导语）与验收 / 验证入口（`## 验收`、`## 验证` 等对应前缀的二级标题，或 `真源:` 头注指向可重跑命令 / 校验脚本 / 测试文件，词表见脚本 `ENUMS`），既有三节契约向后兼容，规范仍要求含「验收」的 `##`；`scripts/check-docs.selftest.mjs` 同步补充字节上限（含 `limits` 覆盖边界与非法值回退默认）、单行超长告警（围栏 / 纯 URL 不误报、可配置）与 G4 松绑正 / 反例（领域分节通过，缺范围说明、缺验收 / 验证入口各自判红，`真源:` 可执行验证通过，三节兼容）等用例。
 
 ### Changed
 
-- **`references/docs/spec.md` 松绑契约章节形态并重排引用口径**：契约的 `##` 可按领域自由划分，不再强制全部内容挤进单一 `## 条款` 大桶，只需范围说明（`## 范围` 或导语）与验收 / 验证入口（`## 验收` 或 `真源:` 指向可执行验证），既有三节契约保持向后兼容；跨文件引用默认推荐标准 Markdown 相对链接，裸 `§x.y` 降为可选而非默认首选；类型表同步更新。
-- **`references/workflow/gates.md` 同步 G4 判据并补充接入守则**：G4 按松绑后的范围说明 / 验收或验证入口判定；明示禁止双轨文档门禁并存（接入时应替代项目旧自研文档脚本）、禁止把 Skill 自身规范文档复制到业务仓 `docs/standards/`；G7 / G10 / G11 / G13 说明同步到新口径。业务仓接入 CI **只复制 `check-docs.mjs` 一个文件**到 `scripts/`，不复制自测文件。
-- **把 `scripts/check-docs.mjs` 的自测拆出以给运行时脚本瘦身**：原末尾约 1,240 行 `--selftest` 夹具与用例移至同目录 `scripts/check-docs.selftest.mjs`，`check-docs.mjs --selftest` 动态加载运行；`check-docs.selftest.mjs` 仅留在 Skill 源仓用于开发自测与门禁本身，业务仓接入 CI 时只复制 `check-docs.mjs` 一个文件。`references/workflow/layout.md` 的唯一常量表扩为行数 / 字节 / 反压行三列，并给出 `limits` 可覆盖键名。
-- **`SKILL.md` 任务路由挂入重构协议**：新增「重构膨胀 / 腐化的文档体系 → `references/workflow/refactor.md`」入口，并将机器真源优先并入内核原则，同时补入门禁脚本「临时检查直接运行 / 接入 CI 只复制 `check-docs.mjs` 一个文件」与接入守则提示。
-- **文档去冗与口径统一**：`SKILL.md`、`references/workflow/gates.md`、`references/docs/spec.md`、`references/workflow/refactor.md` 删除同一规则的重复解释与过程性段落，每个核心规则只在一处真源展开、其余留指针；契约章节统一以「按领域分 `##` 章节 + 范围说明 + 验收 / 验证入口」为主推形态，既有三节契约仅作向后兼容说明；`references/docs/reference.md`、`readme.md`、`board-wip.md`、`memory.md`、`doc-rot.md` 与 `assets/spec.template.md` 同步对齐这一口径，README 长度改指 `layout.md` 默认上限（120 行，可由 `limits.readme` 覆盖），示例锚点改为通用的代码常量。
+- **契约章节松绑与引用 / 反模式口径统一**：`references/docs/spec.md` 将「按领域分 `##` 章节」定为主推形态，契约只需范围说明（`## 范围` 或导语）与验收 / 验证入口（`## 验收`，或 `真源:` 指向可执行验证），既有三节契约仅保留向后兼容说明；跨文件引用默认改为标准 Markdown 相对链接，裸 `§x.y` / `附录 X.n` 降为可选，类型表与 `assets/spec.template.md` 同步为现代领域分节模板，示例锚点换成通用代码常量；同时写死两条反模式——禁止按版本 / 迭代追加 `附录 A/B/C`、`附录 A…Z`、`Round N`、`v1.x 新增条款` 等编年史章节，禁止用 `~~...~~` 删除线或「已废止 / 已由 X 取代」留墓碑，被取代的旧决策直接删除、历史归 `git log`。
+- **门禁规则、接入守则与自测拆分瘦身**：`references/workflow/gates.md` 同步 G4 新判据与 G7 / G10 / G11 / G13 口径，并补充接入守则：禁止双轨文档门禁并存（接入时以本门禁替代业务仓旧自研文档脚本及其 hook / CI 调用）、禁止把 Skill 自身规范文档复制到业务仓 `docs/standards/`；`scripts/check-docs.mjs` 末尾约 1,240 行 `--selftest` 夹具与用例拆至同目录 `scripts/check-docs.selftest.mjs`，运行时只留门禁实现，`check-docs.mjs --selftest` 仍兼容并动态加载自测，业务仓接入 CI **只复制 `check-docs.mjs` 一个文件**到 `scripts/`，不复制自测文件（`check-docs.selftest.mjs` 仅留 Skill 源仓用于开发自测），`SKILL.md` 同步补入门禁脚本执行提示与接入守则指引。
+- **规范文档去冗与口径对齐**：`SKILL.md`、`gates.md`、`spec.md`、`refactor.md` 删除同一规则的重复解释与版本增量式过程段落，每个核心规则只在一处真源展开、其余留指针；`references/docs/reference.md`、`readme.md`、`references/workflow/board-wip.md`、`memory.md`、`doc-rot.md` 同步对齐——README 篇幅改指 `layout.md` 默认 120 行并说明可由 `limits.readme` 覆盖，`board-wip.md` 三问蒸馏改指契约对应领域章节、`依据` 示例优先相对路径 / 语义锚点并把裸编号降为次选，`memory.md` 解耦路由表改「契约对应章节」，`doc-rot.md` 修正 `refactor.md` 的冗余 `../workflow/` 路径为同目录引用。
 
 ### Fixed
 
-- **修复 `references/docs/spec.md` 的失效引用**：把指向 `SKILL.md`「七条铁律」第 7 条的断链改为指向现行「执行协议与优先级」。
-- **明确两条文档反模式**：`references/docs/spec.md` 写死禁止按版本 / 迭代追加 `附录 A/B/C`、`附录 A…Z` 或 `Round N` 等编年史章节，并把 `~~...~~` 删除线条文与编年史列为反模式；被取代的旧决策直接删除，历史归 `git log`。
+- **修复 `references/docs/spec.md` 的失效引用**：把指向 `SKILL.md`「七条铁律」第 7 条的断链改为指向现行「执行协议与优先级」，读者不再被引到不存在的章节。
 
 ## [1.3.1] - 2026-11-28
 
