@@ -18,7 +18,7 @@
 | G10 | AGENTS 体量 | `AGENTS.md` 行数或字节超档（见 [layout.md](layout.md) `agents`/`agentsBytes`），或有超长单行（反压行） | 告警 |
 | G11 | 文档体量 | 带 `规模上限:` 的文档行数或字节超档（字节线按 `类型:` 取 [layout.md](layout.md)），或有超长单行（反压行） | 告警 |
 | G12 | 工作现场一致性 | `<workDir>` 下 BOARD.md/BOARD-archive.md/wip/ 表头、枚举、ID 唯一、依据坐标、commit 与双向绑定 | 红（无目录或 `workDir: null` 跳过） |
-| G13 | README 体量与描述 | 行数超线；首段简介（跳过导航/徽标行）与 `descriptionSource` 不一致；不查字节与反压行 | 告警 |
+| G13 | README 体量与描述 | 行数超线；首段（跳过导航/徽标行）与 `descriptionSource` 不一致；不查字节与反压行。跨语种：英文纯 ASCII `description` + 含 CJK 汉字的 `README.md` 首段时，改校同级 `README.en.md` 首段（行数仍查 `README.md`）；无该文件或取不到其首段则跳过字面比对并记 `skip`（可显式配 `descriptionSource: null`） | 告警 |
 | G14 | 计数与承诺词 | 手写易变计数（`共 N 条`/`N 条<名词>`/`N 个文件`）；裸写 `后续版本`/`以后会`/`即将` 无看板 ID | 计数→告警 / 承诺词→红 |
 
 ## 脚本用法与配置
@@ -56,13 +56,13 @@ node <skill-dir>/scripts/check-docs.selftest.mjs        # 源仓自测入口（�
 | `workDir` | `.agents/work` | 看板/WIP 目录（可改 `.claude/work`）；`null` 关 G12 |
 | `idPrefixes` | `U/M/V/D` | 看板 ID 前缀词表（G12） |
 | `limits` | 脚本 `LIMITS` | 阈值覆盖。行数：`agents`/`readme`/`boardTodo`/`boardTotal`/`boardDoneWindow`；字节：`agentsBytes`/`contractBytes`/`specBytes`/`referenceBytes`（AGENTS/契约/规范/参考）；反压行：`maxLineLength`（AGENTS.md 与带 `规模上限:` 文档）。默认见 [layout.md](layout.md) |
-| `descriptionSource` | `package.json` | G13 取 description 的清单路径；`null` 关闭跨语种比对 |
+| `descriptionSource` | `package.json` | G13 取 description 的清单路径；`null` 关闭字面比对（保留行数校验）；英文 description + 中文首段的跨语种处理见 G13 |
 
 | 运行时机 | 建议范围 |
 |---|---|
 | pre-commit | G1 白名单、G9 零行号、G14 承诺词 |
 | CI | 按仓库配置全量运行 |
-| 发版/收尾前 | 结合 [doc-rot.md](doc-rot.md) 做人工审计 |
+| 发版/收尾前 | 按 [audit-and-refactor.md](audit-and-refactor.md) 做四步取证人工审计 |
 
 ## 关键实现口径与已知边界
 
@@ -70,7 +70,7 @@ node <skill-dir>/scripts/check-docs.selftest.mjs        # 源仓自测入口（�
 - **G8 去重与解析**：按「链接>地图>正文路径」三趟扫描，同文件同目标只报一条；含 `<`、`{`、`*`、`…` 的占位跳过；正文只校 `.md`，目录交地图。
 - **G12 skip 边界**：仅 `<workDir>` 不存在（或为 null）才跳过；目录在而缺 BOARD.md 必判红。强校验分隔行与 `\|` 转义，滤非文件条目（防 `EISDIR`），并校验归档倒序、活跃区衔接。
 - **G9/G14 豁免**：先剥围栏代码块与行内代码；G14 另抹掉「第 N 条」与 `§x.y` 编号引用。
-- **已知边界**：G7/G8 只证明坐标、文件存在，挡不住「代码改值而文档未更新」（靠 [doc-rot.md](doc-rot.md) 与 review）；`*.template.md` 不豁免。
+- **已知边界**：G7/G8 只证明坐标、文件存在，挡不住「代码改值而文档未更新」——门禁 0 red 不等于无问题，靠 [audit-and-refactor.md](audit-and-refactor.md) 审计；`*.template.md` 不豁免。
 
 ## 修改与协作纪律
 
@@ -78,6 +78,6 @@ node <skill-dir>/scripts/check-docs.selftest.mjs        # 源仓自测入口（�
 
 ## 接入守则（业务仓）
 
-- **禁止双轨并存**：接入即替代旧自研文档脚本及其 git hook/CI 步骤，旧脚本与调用点一并删停；两套并存判据打架（[refactor.md](refactor.md) 触发器 5）。过渡期用 `disabledGates` 关冲突闸。
+- **禁止双轨并存**：接入即替代旧自研文档脚本及其 git hook/CI 步骤，旧脚本与调用点一并删停；两套并存判据打架（[audit-and-refactor.md](audit-and-refactor.md) 触发器 5）。过渡期用 `disabledGates` 关冲突闸。
 - **禁止把 Skill 规范复制到业务仓 `docs/standards/`**：`references/` 与 `assets/` 是 Skill 说明与模板，非业务仓文档；复制多出过期副本，还被门禁查。业务仓只放自己的契约、参考与模板；规范查 Skill，模板新建。
 - **接入留痕**：业务仓 `scripts/` 只放 `check-docs.mjs` 与 `.docs-standards.json`（不放 selftest）；升级后同步替换并重跑门禁。

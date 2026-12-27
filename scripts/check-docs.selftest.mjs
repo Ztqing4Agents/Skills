@@ -1821,6 +1821,139 @@ function selftestCases() {
         }
       },
     },
+    {
+      name: 'G13 双语仓：英文 description + 中文 README 且无 README.en.md → 跨语种跳过（skip），不再误报 warn',
+      run() {
+        const files = cleanFixtureFiles();
+        files['package.json'] = `${JSON.stringify({ name: 'demo', description: 'A tiny demo project for docs gate selftest.' }, null, 2)}\n`;
+        files['README.md'] = '# demo\n\n一个用于自测的中文 README，首段是中文而非英文描述。\n';
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          assert(!report.warn.some((i) => i.gate === 'G13'), `跨语种无误报：${report.warn.filter((i) => i.gate === 'G13').map((i) => i.message).join('; ')}`);
+          assert(
+            report.skip.some((i) => i.gate === 'G13' && /跨语种/.test(i.message)),
+            `缺 README.en.md 时应记 G13 skip 并说明跨语种原因：${report.skip.map((i) => `${i.gate} ${i.message}`).join('; ')}`,
+          );
+          assert(report.red.length === 0, `跨语种跳过不应产生 red：${report.red.map((i) => `${i.gate} ${i.message}`).join('; ')}`);
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: 'G13 双语仓：英文 description + 中文 README + README.en.md → 改校英文版首段（正向一致通过，负向不一致仍 warn）',
+      run() {
+        const enDesc = 'A tiny demo project for docs gate selftest.';
+        // 正向：README.en.md 首段与英文 description 一致 → 不告警
+        const okFiles = cleanFixtureFiles();
+        okFiles['package.json'] = `${JSON.stringify({ name: 'demo', description: enDesc }, null, 2)}\n`;
+        okFiles['README.md'] = '# demo\n\n一个用于自测的中文 README，首段是中文。\n';
+        okFiles['README.en.md'] = `# demo\n\n${enDesc}\n`;
+        okFiles[CONFIG_NAME] = `${JSON.stringify({
+          whitelist: ['README.md', 'README.en.md', 'AGENTS.md', 'CHANGELOG.md', 'spec.md', 'docs/**'],
+          idPrefixes: ['U', 'M', 'V', 'D'],
+          descriptionSource: 'package.json',
+        }, null, 2)}\n`;
+        const okRoot = makeFixture(okFiles);
+        try {
+          const report = runChecks({ root: okRoot });
+          assert(!report.warn.some((i) => i.gate === 'G13'), `README.en.md 与英文 description 一致时不应告警：${report.warn.filter((i) => i.gate === 'G13').map((i) => i.message).join('; ')}`);
+          assert(!report.red.some((i) => i.gate === 'G13'), `G13 不应判红：${report.red.map((i) => `${i.gate} ${i.message}`).join('; ')}`);
+        } finally {
+          removeFixture(okRoot);
+        }
+        // 负向：README.en.md 首段与英文 description 不一致 → 应对 README.en.md 报 G13 warn
+        const badFiles = cleanFixtureFiles();
+        badFiles['package.json'] = `${JSON.stringify({ name: 'demo', description: enDesc }, null, 2)}\n`;
+        badFiles['README.md'] = '# demo\n\n一个用于自测的中文 README，首段是中文。\n';
+        badFiles['README.en.md'] = '# demo\n\nThis English readme has a different first paragraph.\n';
+        badFiles[CONFIG_NAME] = `${JSON.stringify({
+          whitelist: ['README.md', 'README.en.md', 'AGENTS.md', 'CHANGELOG.md', 'spec.md', 'docs/**'],
+          idPrefixes: ['U', 'M', 'V', 'D'],
+          descriptionSource: 'package.json',
+        }, null, 2)}\n`;
+        const badRoot = makeFixture(badFiles);
+        try {
+          const report = runChecks({ root: badRoot });
+          const hit = findWarn(report, 'G13', /不一致/);
+          assert(hit, `README.en.md 首段不一致时应报 G13 warn：${report.warn.map((i) => `${i.gate} ${i.message}`).join('; ')}`);
+          assert(hit.file === 'README.en.md', `不一致告警应指向 README.en.md，实为 ${hit.file}`);
+        } finally {
+          removeFixture(badRoot);
+        }
+      },
+    },
+    {
+      name: 'G13 非跨语种仍严格：中文 description + 中文 README 首段不一致 → 仍报 G13 warn（不扩大豁免）',
+      run() {
+        const files = cleanFixtureFiles();
+        files['package.json'] = `${JSON.stringify({ name: 'demo', description: '一个用于自测的最小示例项目。' }, null, 2)}\n`;
+        files['README.md'] = '# demo\n\n这是完全不同的中文首段，没有照抄 package.json 的描述。\n';
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          const hit = findWarn(report, 'G13', /不一致/);
+          assert(hit, `中文 description 与中文首段不一致时应仍报 G13 warn：${report.warn.map((i) => `${i.gate} ${i.message}`).join('; ')}`);
+          assert(hit.file === 'README.md', `应指向 README.md，实为 ${hit.file}`);
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: 'G13 不误跳过：英文 description + 英文 README 首段不一致 → 仍报 G13 warn（指向 README.md）',
+      run() {
+        const files = cleanFixtureFiles();
+        files['package.json'] = `${JSON.stringify({ name: 'demo', description: 'A tiny demo project for docs gate selftest.' }, null, 2)}\n`;
+        files['README.md'] = '# demo\n\nAnother English sentence that does not match the package description.\n';
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          const hit = findWarn(report, 'G13', /不一致/);
+          assert(hit, `英文 description 配英文 README 不一致时应仍报 G13 warn：${report.warn.map((i) => `${i.gate} ${i.message}`).join('; ')}`);
+          assert(hit.file === 'README.md', `应指向 README.md，实为 ${hit.file}`);
+          assert(!report.skip.some((i) => i.gate === 'G13' && /跨语种/.test(i.message)), '英文 README 不应走跨语种跳过');
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: 'G13 跨语种只认 CJK 汉字：英文 README 首段带弯引号 / 破折号等非 ASCII 标点但不一致 → 仍严格报 warn',
+      run() {
+        const files = cleanFixtureFiles();
+        files['package.json'] = `${JSON.stringify({ name: 'demo', description: 'A tiny demo project for docs gate selftest.' }, null, 2)}\n`;
+        files['README.md'] = '# demo\n\n“A different English sentence” — with curly quotes and an em dash.\n';
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          const hit = findWarn(report, 'G13', /不一致/);
+          assert(hit, `英文 README 含非 ASCII 标点不应被当跨语种跳过，应仍报 G13 warn：${report.warn.map((i) => `${i.gate} ${i.message}`).join('; ')}`);
+          assert(!report.skip.some((i) => i.gate === 'G13' && /跨语种/.test(i.message)), '非 ASCII 标点不是中文，不应触发跨语种 skip');
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: 'G13 跨语种仍查行数：英文 description + 中文 README 超 120 行 → 行数 G13 warn 照报（无 README.en.md 时字面比对 skip）',
+      run() {
+        const files = cleanFixtureFiles();
+        files['package.json'] = `${JSON.stringify({ name: 'demo', description: 'A tiny demo project for docs gate selftest.' }, null, 2)}\n`;
+        const body = Array.from({ length: 130 }, (_, i) => `第 ${i + 1} 行中文说明。`).join('\n');
+        files['README.md'] = `# demo\n\n一个用于自测的中文 README，首段是中文。\n\n${body}\n`;
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          const hit = findWarn(report, 'G13', /README \d+ 行 > 上限 120 行/);
+          assert(hit, `跨语种跳过描述比对时行数告警仍应保留：${report.warn.map((i) => `${i.gate} ${i.message}`).join('; ')}`);
+          assert(report.skip.some((i) => i.gate === 'G13' && /跨语种/.test(i.message)), '缺 README.en.md 时字面比对应记 skip');
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
   ];
 }
 

@@ -2281,6 +2281,13 @@ function listWipFiles(absDir) {
 /**
  * G13 README：行数 > limits.readme → warn；简短描述与 descriptionSource 不一致 → warn。
  * 取不到简短描述（徽章、列表、代码块开头）就跳过该子检查，不误报。
+ *
+ * 跨语种兜底（只针对「英文 description + 中文 README」这一种情况）：
+ * descriptionSource 的 description 为纯 ASCII（英文），而 README.md 首段含中文
+ * （CJK 汉字）时，不做字面比对——否则会逼着中文 README 首段硬贴英文描述去凑门禁。
+ * - 同级存在 README.en.md：改为校验 README.en.md 的首段描述（行数仍只查 README.md）；
+ * - 不存在 README.en.md：记录 G13 skip（跨语种跳过，可显式配置 descriptionSource: null）；
+ * - 其余情况（description 含非 ASCII、或 README 首段是 ASCII）行为不变，不扩大豁免。
  * @param {object} ctx
  */
 function gateG13(ctx) {
@@ -2309,6 +2316,45 @@ function gateG13(ctx) {
     report.addSkip('G13', `${ctx.config.descriptionSource} 不存在或没有 description，描述一致性跳过`);
     return;
   }
+
+  // 跨语种兜底：英文（纯 ASCII）description 不去比对含中文的 README.md 首段。
+  if (isAscii(description) && hasCjk(paragraph.text)) {
+    const enRel = 'README.en.md';
+    const enDoc = getDoc(ctx, enRel);
+    const enParagraph = enDoc.missing ? null : firstParagraphAfterTitle(enDoc);
+    if (!enParagraph) {
+      report.addSkip(
+        'G13',
+        `${ctx.config.descriptionSource} 的 description 为英文而 README.md 首段为中文，跨语种跳过字面比对（可显式配置 descriptionSource: null，或提供 README.en.md 对齐）`,
+      );
+      return;
+    }
+    compareFirstSentence(ctx, report, enRel, enParagraph, description);
+    return;
+  }
+
+  compareFirstSentence(ctx, report, rel, paragraph, description);
+}
+
+/** 纯 ASCII 字符串（英文）；空串不算。 */
+function isAscii(text) {
+  return text.length > 0 && !/[^\x00-\x7F]/.test(text);
+}
+
+/** 是否含中文（CJK 统一表意文字；含扩展 A 与兼容表意文字）。 */
+function hasCjk(text) {
+  return /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(text);
+}
+
+/**
+ * G13 描述一致性比对：首句与 description 归一化后相等或以其开头即通过，否则 warn。
+ * @param {object} ctx
+ * @param {object} report
+ * @param {string} rel 被校验的 README 相对路径（README.md 或 README.en.md）
+ * @param {{text: string, line: number}} paragraph
+ * @param {string} description
+ */
+function compareFirstSentence(ctx, report, rel, paragraph, description) {
   const firstSentence = firstSentenceOf(paragraph.text);
   const got = normalizeProse(firstSentence);
   const want = normalizeProse(description);
@@ -2318,7 +2364,7 @@ function gateG13(ctx) {
     'warn',
     rel,
     paragraph.line,
-    `README 简短描述与 ${ctx.config.descriptionSource} 的 description 不一致：「${clip(firstSentence)}」≠「${clip(description)}」`,
+    `${rel} 的简短描述与 ${ctx.config.descriptionSource} 的 description 不一致：「${clip(firstSentence)}」≠「${clip(description)}」`,
   );
 }
 
