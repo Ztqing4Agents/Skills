@@ -2,10 +2,12 @@
 /**
  * check-docs.selftest.mjs —— check-docs.mjs 的内置自测（夹具 + 用例）。
  *
- * 由 `check-docs.mjs --selftest` 动态加载，也可直接 `node check-docs.selftest.mjs` 独立运行。
- * 被测能力全部来自同目录 `./check-docs.mjs` 的导出：runChecks / splitCells /
- * CONFIG_NAME / WORK_DIR / BOARD_REL / runGit。夹具建在 os.tmpdir()，不触碰真实仓库；
- * assets 取脚本同级的 ../assets（即 skills/dev-docs-standards/assets）。
+ * 存放在仓库根 tests/dev-docs-standards/，不随技能包发布：由源仓
+ * `check-docs.mjs --selftest` 动态加载，也可直接
+ * `node tests/dev-docs-standards/check-docs.selftest.mjs` 独立运行。
+ * 被测能力全部来自 `../../skills/dev-docs-standards/scripts/check-docs.mjs` 的导出：
+ * runChecks / splitCells / CONFIG_NAME / WORK_DIR / BOARD_REL / runGit。
+ * 夹具建在 os.tmpdir()，不触碰真实仓库；assets 取源仓 skills/dev-docs-standards/assets。
  * 零第三方依赖，Node 18+ ESM。
  */
 
@@ -21,10 +23,10 @@ import {
   runGit,
   runChecks,
   splitCells,
-} from './check-docs.mjs';
+} from '../../skills/dev-docs-standards/scripts/check-docs.mjs';
 
 /* ============================================================================
- * 夹具与断言（被测实现见同目录 check-docs.mjs）
+ * 夹具与断言（被测实现见 ../../skills/dev-docs-standards/scripts/check-docs.mjs）
  * ==========================================================================*/
 /** 干净仓库夹具：必须全绿（0 red / 0 warn）。 */
 function cleanFixtureFiles() {
@@ -163,7 +165,10 @@ function commitFixture(root) {
 
 /** 出厂模板目录（脚本同级 ../assets）；没有就返回 null。 */
 function assetsDir() {
-  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets');
+  const dir = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '..', '..', 'skills', 'dev-docs-standards', 'assets',
+  );
   return fs.existsSync(dir) ? dir : null;
 }
 
@@ -262,7 +267,7 @@ function removeFixture(root) {
 /** 用例「没跑」的信号：与失败区分开，输出 SKIP 并单独计数。 */
 class SelftestSkip extends Error {}
 
-/** 抛出一个跳过（例如 assets 不在脚本旁，金样本没法搭）。 */
+/** 抛出一个跳过（例如源仓 assets 缺失，金样本没法搭）。 */
 function skipCase(reason) {
   throw new SelftestSkip(reason);
 }
@@ -931,7 +936,7 @@ function selftestCases() {
       name: '金样本：出厂模板照要求填完 → 红/告警/跳过全为空',
       run() {
         const dir = assetsDir();
-        if (!dir) skipCase('assets 不在脚本旁，金样本未执行');
+        if (!dir) skipCase('源仓 assets 缺失，金样本未执行');
         const files = goldenFilledFiles(dir);
         if (!files) skipCase('assets 里缺模板文件，金样本未执行');
         // 金样本必须真的覆盖「AGENTS.md 硬约束 N」这条坐标规则；模板退回项目符号就说明覆盖失效
@@ -956,7 +961,7 @@ function selftestCases() {
       name: '金样本·原样拷贝：红只能是「占位未填」那一类',
       run() {
         const dir = assetsDir();
-        if (!dir) skipCase('assets 不在脚本旁，金样本未执行');
+        if (!dir) skipCase('源仓 assets 缺失，金样本未执行');
         const read = (name) => {
           const abs = path.join(dir, name);
           return fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;

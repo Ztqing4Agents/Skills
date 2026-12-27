@@ -14,7 +14,7 @@
 |---|---|
 | 把技能挂进 DSH（开发调试） | `ln -s ~/Documents/Agents/Skills/skills/<name> ~/.dsh/skills/<name>` |
 | 跑文档门禁 | `node skills/dev-docs-standards/scripts/check-docs.mjs --root .` |
-| 门禁自测 | `node skills/dev-docs-standards/scripts/check-docs.mjs --selftest` |
+| 门禁自测 | `node tests/dev-docs-standards/check-docs.selftest.mjs` |
 | 发布前本地预检 | `skillhub publish skills/<name> --dry-run` |
 | 发布到 SkillHub | `skillhub publish skills/<name> --changelog "<这版改了什么>"` |
 | 刷新发布视图 | `git subtree split -P skills/<name> -b skill/<name>`（路径迁移后首次要 `git update-ref` 再强推，见参考） |

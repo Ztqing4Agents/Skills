@@ -3,17 +3,17 @@
  * check-docs.mjs —— dev-docs-standards 的文档门禁参考实现（G1–G14）。
  *
  * 零第三方依赖：只用 Node 18+ 内置模块（node:fs / node:path /
- * node:child_process），纯 ESM。运行时只在本文件；自测夹具与用例拆到同目录的
- * `check-docs.selftest.mjs`，由 `--selftest` 动态加载（业务仓只 vendored 本文件时
- * 需一并复制自测文件，否则 --selftest 会提示并退出 1）。
+ * node:child_process），纯 ESM。运行时只在本文件；自测夹具与用例在仓库根
+ * `tests/dev-docs-standards/check-docs.selftest.mjs`（不随技能包发布），由
+ * `--selftest` 动态加载；业务仓只 vendored 本文件时 --selftest 提示并退出 1。
  *
  * CLI：
  *   node scripts/check-docs.mjs [--root <dir>] [--json] [--selftest] [--help]
  *
  *   --root <dir>   被检查的仓库根，默认 process.cwd()
  *   --json         输出 { red, warn, skip } 三个数组，元素为 {file,line,gate,message}
- *   --selftest     动态加载同目录 check-docs.selftest.mjs 跑内置自测（在 os.tmpdir()
- *                  建临时夹具），不检查任何真实仓库
+ *   --selftest     动态加载 tests/dev-docs-standards/check-docs.selftest.mjs 跑内置
+ *                  自测（在 os.tmpdir() 建临时夹具），不检查任何真实仓库；兼容同目录旧布局
  *   --help         打印用法
  *
  * 退出码：有任何 red → 1；否则 0。参数错误 → 2。
@@ -194,8 +194,9 @@ function usage() {
     '',
     '  --root <dir>   被检查的仓库根，默认当前目录',
     '  --json         机器可读输出 {red,warn,skip}',
-    '  --selftest     动态加载同目录 check-docs.selftest.mjs 跑内置自测（临时夹具仓库），不检查真实仓库；',
-    '                 仅 vendored 本文件而未带自测文件时提示并退出 1',
+  '  --selftest     动态加载自测文件跑内置自测（临时夹具仓库），不检查真实仓库；优先仓库根',
+  '                 tests/dev-docs-standards/check-docs.selftest.mjs，兼容同目录旧布局；',
+  '                 两处皆无（业务仓仅 vendored 本文件）时提示并退出 1',
     '  --help         打印本用法（含闸清单）',
     '',
     `闸清单: ${Object.keys(GATES).join(' ')}`,
@@ -205,7 +206,7 @@ function usage() {
     '输出契约: <相对路径>:<行号> G<n> <red|warn> <一句话原因>',
     '          docs-standards: <red> red, <warn> warn, <skip> skip',
     '退出码:   有 red → 1，否则 0；参数错误 → 2',
-    '文件组成: check-docs.mjs（运行时门禁）+ check-docs.selftest.mjs（--selftest 夹具与用例，需同目录）',
+  '文件组成: 源仓 scripts/check-docs.mjs（运行时门禁）+ tests/dev-docs-standards/check-docs.selftest.mjs（--selftest 夹具与用例）；业务仓只复制前者',
   ].join('\n');
 }
 
@@ -2706,28 +2707,38 @@ async function main(argv) {
 
 
 /**
- * 跑内置自测：动态加载同目录的 check-docs.selftest.mjs 并调用其 runSelftest()。
- * 业务仓若只 vendored 了 check-docs.mjs 而没带自测文件，给出复制提示并返回 1。
+ * 跑内置自测：动态加载自测模块并调用其 runSelftest()。
+ * 源仓自测固定在仓库根 tests/dev-docs-standards/check-docs.selftest.mjs（相对本文件上溯三级），
+ * 兼容旧布局的同目录文件；两处都没有（业务仓只 vendored 本文件）时提示并返回 1。
  * @returns {Promise<number>} 退出码
  */
 async function runSelftest() {
-  const selftestUrl = new URL('./check-docs.selftest.mjs', import.meta.url);
+  const candidates = [
+    new URL('../../../tests/dev-docs-standards/check-docs.selftest.mjs', import.meta.url),
+    new URL('./check-docs.selftest.mjs', import.meta.url),
+  ];
+  const found = candidates.find((url) => fs.existsSync(url));
+  if (!found) {
+    process.stderr.write(
+      `check-docs: --selftest 未找到自测文件，已依次尝试：\n`
+      + candidates.map((url) => `  - ${fileURLToPath(url)}`).join('\n')
+      + `\n源仓自测固定在 tests/dev-docs-standards/check-docs.selftest.mjs`
+        + `（node tests/dev-docs-standards/check-docs.selftest.mjs 可直接运行）；`
+        + `业务仓只 vendored check-docs.mjs，不带自测文件。\n`,
+    );
+    return 1;
+  }
   let mod;
   try {
-    mod = await import(selftestUrl.href);
+    mod = await import(found.href);
   } catch (err) {
-    if (err && err.code === 'ERR_MODULE_NOT_FOUND' && !fs.existsSync(selftestUrl)) {
-      process.stderr.write(
-        `check-docs: --selftest 需要同目录的 check-docs.selftest.mjs，但未找到：${fileURLToPath(selftestUrl)}\n`
-        + '请把 check-docs.mjs 与 check-docs.selftest.mjs 两个文件一起复制到同一目录（如 scripts/）后再运行。\n',
-      );
-      return 1;
-    }
-    process.stderr.write(`check-docs: 加载自测文件失败：${err && err.message ? err.message : err}\n`);
+    process.stderr.write(
+      `check-docs: 加载自测文件失败（${fileURLToPath(found)}）：${err && err.message ? err.message : err}\n`,
+    );
     return 1;
   }
   if (!mod || typeof mod.runSelftest !== 'function') {
-    process.stderr.write('check-docs: check-docs.selftest.mjs 未导出 runSelftest()，无法运行自测\n');
+    process.stderr.write('check-docs: 自测文件未导出 runSelftest()，无法运行自测\n');
     return 1;
   }
   return mod.runSelftest();

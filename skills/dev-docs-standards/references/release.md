@@ -2,7 +2,7 @@
 
 面向准备安装或升级某版本的用户，采用**精炼、分类式的开源 GitHub Release Notes** 结构，让读者在 10 秒内看懂版本变化，全量细节通过文末链接直达 GitHub Commit 对比与 `CHANGELOG.md`。
 
-模板：[assets/release.template.md](../../assets/release.template.md)。
+模板：[assets/release.template.md](../assets/release.template.md)。
 
 ## 与 `CHANGELOG.md` 的分工
 

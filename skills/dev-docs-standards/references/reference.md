@@ -12,7 +12,7 @@
 
 ## 头注：七键
 
-五键 + 两键（`采集日期:` / `来源版本:`）。模板：[assets/reference.template.md](../../assets/reference.template.md)。
+五键 + 两键（`采集日期:` / `来源版本:`）。模板：[assets/reference.template.md](../assets/reference.template.md)。
 
 ```markdown
 > 类型：参考
@@ -43,11 +43,11 @@
 外部结构已有机器可读真源（OpenAPI / JSON Schema / `.d.ts` / 外部基线）时，只写**指针、不变量与重跑验证命令**，不手抄字段与错误码枚举；通用原则见 [spec.md](spec.md)「机器真源优先」。
 
 - 指针写清真源在哪（路径/接口地址/导出符号）、怎么取（`npm run dump-schema`、快照命令或链接）、何时失效（来源版本或 `采集日期`）；指针也是条目，要带能确认「仍可取、仍与不变量一致」的重跑命令（如 `curl` 比对关键字段）。
-- 保留机器读不出的部分：上游未写明的行为、我们依赖的不变量、已知陷阱与失效触发器。手抄的字段表、错误码表是腐化信号，按 [audit-and-refactor.md](../workflow/audit-and-refactor.md)「删镜像」换成指针。
+- 保留机器读不出的部分：上游未写明的行为、我们依赖的不变量、已知陷阱与失效触发器。手抄的字段表、错误码表是腐化信号，按 [audit-and-refactor.md](audit-and-refactor.md)「删镜像」换成指针。
 
 ## 外部变了怎么办
 
-**整份重采，不在旧表上打补丁。** 打补丁的结果是同一份文档里同时躺着新旧两代结构，读者分不清哪条现行——那正是 [audit-and-refactor.md](../workflow/audit-and-refactor.md)「文档腐化信号」的第 1 条。
+**整份重采，不在旧表上打补丁。** 打补丁的结果是同一份文档里同时躺着新旧两代结构，读者分不清哪条现行——那正是 [audit-and-refactor.md](audit-and-refactor.md)「文档腐化信号」的第 1 条。
 
 - 只改一两格却不动 `采集日期`／`来源版本` = 文档会开始撒谎；
 - 重采时把旧版结论直接删掉，历史交给 git；
@@ -55,7 +55,7 @@
 
 ## 存放位置
 
-1 份放根 `reference.md`，≥ 2 份放 `docs/reference/`（见 [layout.md](../workflow/layout.md) 的目录表）。**不要**把参考塞进 `docs/contracts/`——类型不同，失效原因也不同。
+1 份放根 `reference.md`，≥ 2 份放 `docs/reference/`（见 [layout.md](layout.md) 的目录表）。**不要**把参考塞进 `docs/contracts/`——类型不同，失效原因也不同。
 
 ## 不写什么
 

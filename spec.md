@@ -16,7 +16,7 @@
 
 ### 1 目录与软链
 
-- 仓库根只放集合级文档与聚合目录：`README.md`、`AGENTS.md`、`spec.md`、`reference.md`、`LICENSE`、`.docs-standards.json`，以及 `changelogs/`、`brand/`、`skills/`、`.agents/`；不放单技能的 `CHANGELOG.md`。
+- 仓库根只放集合级文档与聚合目录：`README.md`、`AGENTS.md`、`spec.md`、`reference.md`、`LICENSE`、`.docs-standards.json`，以及 `changelogs/`、`brand/`、`skills/`、`.agents/`、`tests/`；`tests/` 存放不打包的技能自测脚本，不放单技能的 `CHANGELOG.md`。
 - 所有技能统一放在 `skills/<name>/`，目录名 kebab-case，与该目录 `SKILL.md` 的 `name` 相同。
 - 非打包附属资产按技能名隔离：`changelogs/<name>.md` 存变更日志、`brand/<name>.svg` 存图标。图标只保留 SVG 矢量源文件，不纳入 PNG 等导出产物。新增技能必须同批补齐这两处与根 `README.md` 的技能清单，缺一不算上线。
 - 本地工作现场在 `.agents/work/`：`BOARD.md` 与 `wip/` 随分支入库、参与 review；草稿目录 `scratch/` 由 `.gitignore` 显式忽略，不入库。

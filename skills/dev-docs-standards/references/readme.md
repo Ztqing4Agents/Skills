@@ -2,7 +2,7 @@
 
 遵循 [standard-readme](https://github.com/RichardLitt/standard-readme/blob/main/spec.zh-CN.md) 与现代开源项目的通用实践，本文规定 README 的**读者边界、标准骨架、多语言同构、徽标出处与防腐化规则**。
 
-模板：[assets/readme.template.md](../../assets/readme.template.md)。
+模板：[assets/readme.template.md](../assets/readme.template.md)。
 
 ## 定位：README 只面向使用者
 
@@ -51,9 +51,11 @@
 | 滞后于最新版的旧描述 | 新增核心入口未补充、本地开发包名/依赖注释过时 | 随发版同轮同步 |
 | 无主体将来时承诺 | `后续版本` / `以后会` / `即将`（无看板 ID） | 看板（G14 判红） |
 
+「六类」之外的一条实坑红线：不要把当下易变的 UI 布局形态（如「双栏工作区」「左侧侧栏」）写死进产品定位、章节标题与图注——布局交给截图展示，文字只写长期不变的产品承诺。
+
 ## 长度与防腐化
 
-- 体量警报线见 [layout.md](../workflow/layout.md) 的档位表（门禁 G13 只告警，双语版同口径；默认上限 120 行，可在 `.docs-standards.json` 的 `limits.readme` 覆盖）。
+- 体量警报线见 [layout.md](layout.md) 的档位表（门禁 G13 只告警，双语版同口径；默认上限 120 行，可在 `.docs-standards.json` 的 `limits.readme` 覆盖）。
 - **真源同步**：宿主兼容下限或包名变更时，优先通过同步脚本（如 `sync-hosts`）回写徽标与文档，减少手改漂移；发版前对照最新 `CHANGELOG.md` 核查 README 是否有过时表述。
 - **截图保鲜**：截图放在对应功能节旁边，界面大改时同步重截。
 

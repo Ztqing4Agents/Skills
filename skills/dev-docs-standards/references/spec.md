@@ -1,6 +1,6 @@
 # 契约文档编写规范
 
-定义「现行成立的事实」的存放、头注与更新触发；参考类见 [reference.md](reference.md)，archive 见 [layout.md](../workflow/layout.md)。
+定义「现行成立的事实」的存放、头注与更新触发；参考类见 [reference.md](reference.md)，archive 见 [layout.md](layout.md)。
 
 ## 类型取值与头注（唯一对照表）
 
@@ -18,14 +18,14 @@
 > 规模上限：<按类型档位填数字>
 ```
 
-档位见 [layout.md](../workflow/layout.md)「档位与行数线」；README.md、README.<lang>.md、AGENTS.md、CHANGELOG.md、docs/releases/** 豁免头注。模板：[spec.template.md](../../assets/spec.template.md)、[reference.template.md](../../assets/reference.template.md)。冒号体例：正文写 `` `类型:` ``（半角），头注写 `> 类型：…`（全角）；门禁都认。
+档位见 [layout.md](layout.md)「档位与行数线」；README.md、README.<lang>.md、AGENTS.md、CHANGELOG.md、docs/releases/** 豁免头注。模板：[spec.template.md](../assets/spec.template.md)、[reference.template.md](../assets/reference.template.md)。冒号体例：正文写 `` `类型:` ``（半角），头注写 `> 类型：…`（全角）；门禁都认。
 
 ## 章节：按领域划分，锚点固定
 
-- 契约按领域分 `##` 是主推形态（如 `## 存储模型`、`## 失效与重试`），不挤单一 `## 条款`；过碎按 [audit-and-refactor.md](../workflow/audit-and-refactor.md) 合并。
+- 契约按领域分 `##` 是主推形态（如 `## 存储模型`、`## 失效与重试`），不挤单一 `## 条款`；过碎按 [audit-and-refactor.md](audit-and-refactor.md) 合并。
 - 锚点固定供 agent grep 定位：范围说明为 `## 范围`（以「范围」开头的二级标题），验收/验证入口为对应前缀的二级标题（规范类含「验收」）；顺序不固定。
 - 既有三节契约向后兼容：`## 范围` + `## 条款` + `## 验收` 仍合法，不要求迁移；`## 术语`、`## 决策` 按需保留（有歧义词或否决方案才写）。
-- 验收/验证入口两种形态：独立 `## 验收`（每条是命令或可观察现象），或头注 `真源:` 指向可执行验证（重跑命令或校验脚本）；只写「代码在某目录」不算，词表见 [gates.md](../workflow/gates.md) G4。
+- 验收/验证入口两种形态：独立 `## 验收`（每条是命令或可观察现象），或头注 `真源:` 指向可执行验证（重跑命令或校验脚本）；只写「代码在某目录」不算，词表见 [gates.md](gates.md) G4。
 - `类型：规范` 同理：章节用领域编号，须有一个含「验收」的 `##`（唯一有行动价值的部分）。
 
 ## 条目形态：一句断言 + 锚点 + 失效触发器
@@ -47,20 +47,20 @@
 - ✓ 「错误码联合类型见 `src/errors.ts` 的 `ErrorCode`；新增码须同步 `errors.json` 基线；对外承诺只增不删」——指针 + 不变量 + 失效触发器。
 - ✗ 把 `ErrorCode` 成员逐个抄成表格，或把用例编号与标题逐条誊进验收——真源一变抄件就撒谎，还不知以哪份为准。
 - 验收写验证入口：测试命令、文件名或校验脚本，不是用例清单；有测试守卫只写「由哪个文件/命令守卫」及不变量。
-- 只写机器读不出的部分：设计意图、跨模块不变量、边界条件、何时失效；手抄清单按 [audit-and-refactor.md](../workflow/audit-and-refactor.md) 删镜像，只留边界与验证入口。
+- 只写机器读不出的部分：设计意图、跨模块不变量、边界条件、何时失效；手抄清单按 [audit-and-refactor.md](audit-and-refactor.md) 删镜像，只留边界与验证入口。
 
 ## 反模式：禁止编年史与墓碑
 
 - 禁止按版本/迭代追加章节：`附录 A/B/C`、`附录 A…Z`、`Round N`、`v1.x 新增条款` 一律不写；现行规则只在所属领域章节写一份，版本史归 `CHANGELOG.md` 与 `git log`。
 - 禁止删除线留墓碑：旧决策直接删，不用 `~~...~~` 保留，也不写「已废止 / 已由 X 取代」再附新旧两段；查旧说法用 `git log`。
 - 反例：✗ `## 附录 B · Round 7 补充`、`## 附录 C · v2 新增`——要先懂历史才知哪条现行；✗ `~~旧方案：同步写入~~ 已废止，改为异步队列`——旧行为留正文，真源两处。
-- 发现编年史或墓碑，按 [audit-and-refactor.md](../workflow/audit-and-refactor.md) 清墓碑，不补「现行」标记。
-- 追加的条件是条目自有锚点或触发器；只增不减即腐化，见 [audit-and-refactor.md](../workflow/audit-and-refactor.md)「腐化信号」。
+- 发现编年史或墓碑，按 [audit-and-refactor.md](audit-and-refactor.md) 清墓碑，不补「现行」标记。
+- 追加的条件是条目自有锚点或触发器；只增不减即腐化，见 [audit-and-refactor.md](audit-and-refactor.md)「腐化信号」。
 
 ## 三条边界
 
 - 条款章节不写「为什么」——理由进 `## 决策` 或 commit message。
-- 不写无主体将来时——要么带看板 ID，要么删（见 [SKILL.md](../../SKILL.md) 与 G14）。
+- 不写无主体将来时——要么带看板 ID，要么删（见 [SKILL.md](../SKILL.md) 与 G14）。
 - `## 验收` 每条须是命令或可观察现象（或按上文以 `真源:` 指向可执行验证）；「应当保持一致」等于没写。
 
 ## 改稿五问（任一卡住就不写）
