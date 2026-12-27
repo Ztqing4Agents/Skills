@@ -16,6 +16,7 @@
 ## 本机工具约束
 
 - CC Safety Net 拦 agent 的 `git tag -d`（规则 `git.tag-delete`）与 `git push origin --delete`（`git.push-delete`）：清 tag、删远程 ref 只能交给用户手动执行，不要换别的命令绕。
+- 本机 ~/.gitignore_global 的 `MEMORY.md` 规则在 macOS 大小写不敏感匹配下会连小写 `memory.md` 一起忽略：新增或移动未跟踪的 memory.md 后 `git add` 会静默漏掉，必须 `git add -f`，提交前核对暂存集是否齐全（v1.4.1 结构收口时 references/memory.md 曾差点从 bundle 提交中丢失）。
 
 ## 项目约定
 
