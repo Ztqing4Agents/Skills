@@ -24,3 +24,6 @@
 ## 门禁与工具
 
 - 门禁 G8 按表格**每一格**抽取裸 `.md` token 并按仓库根路径校验，`AGENTS.md` 文档地图的说明列里提到其它目录下的文件名（如 bundle 里的许可证副本）要写成 `skills/<name>/LICENSE.md` 这类占位形态，否则会被判「路径不存在」。
+
+## 发布流程
+- folio-design 通过 origin/main 推送发布提交后，创建附注标签 folio-design/vX.Y.Z（消息 release(folio-design): vX.Y.Z）并推送该标签以触发 folio-sync-dispatch 工作流；用 git ls-remote 核对标签剥离引用指向同一发布提交。
