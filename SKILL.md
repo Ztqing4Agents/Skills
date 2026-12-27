@@ -4,7 +4,7 @@ description: 规定开发项目的文档体系：README / Release / CHANGELOG / 
 slug: dev-docs-standards
 displayName: Dev文档规范
 summary: 兼顾开源规范与存量项目兼容的可执行文档体系——内核原则与默认约定分层，支持多 Agent 目录与按闸开关门禁，附可填模板与可执行门禁脚本。
-version: "1.3.1"
+version: "1.4.0"
 author: Ztqing
 license: MIT
 homepage: https://github.com/Ztqing4Agents/Skills
@@ -19,7 +19,7 @@ tags: [documentation, agents, standards, lint, changelog, release]
 
 1. **先探测，再动手**：先检查仓库已有文档与工具链（`README`、`CHANGELOG`、`AGENTS.md` / `CLAUDE.md`、`.docs-standards.json`、Changesets 等），仅改当前任务涉及的文件，不为套模板而推倒重写。
 2. **冲突仲裁顺序**：`用户本轮明确指令 > 仓库既有成文约定（配置 / 已有风格） > 本规范内核原则 > 本规范默认约定`。
-   - **内核原则（通用）**：单一真源、过程不入库、读者明确、链接可达、零行号引用、不写无主体将来时承诺。
+   - **内核原则（通用）**：单一真源、机器真源优先（已有 TS 类型 / JSON 基线 / CSS Token / 代码常量表 / 自动化测试守卫的事实，文档只写指针与设计意图、不变量，不手抄枚举与用例清单）、过程不入库、读者明确、链接可达、零行号引用、不写无主体将来时承诺。
    - **默认约定（可被存量风格替代）**：目录名、语种、契约五行头注、Release/CHANGELOG 章节名、本地看板与工作目录名。
 3. **人工确认红线**：涉及**删除已有文档、重排目录结构、改写仓库既有文档体例、修改 `.docs-standards.json` 白名单**时，先给方案并征求用户确认。
 4. **按需加载细则**：根据当前子任务只打开对应的 **1–2 份** `references/` 细则与模板，**不要一次通读全部细则**。
@@ -47,17 +47,30 @@ tags: [documentation, agents, standards, lint, changelog, release]
 | 写契约（现在必须成立的事实与头注） | [spec.md](references/docs/spec.md) | [spec.template.md](assets/spec.template.md) |
 | 写参考（外部系统结构与接口） | [reference.md](references/docs/reference.md) | [reference.template.md](assets/reference.template.md) |
 
+### 机器真源优先与重构
+
+**凡已有机器可读真源的事实，文档只写指针、设计意图与不变量。**
+TS 类型、JSON 基线、CSS Token、代码常量表、自动化测试都是真源，不再手抄一份会过期的枚举、常量值表或用例清单。
+
+跨文件引用默认用标准 Markdown 相对链接；被取代的旧决策直接删除，禁止删除线墓碑，禁止按版本 / 迭代追加 `附录 A/B/C`、`Round N` 编年史。
+细则见 [spec.md](references/docs/spec.md) 与 [reference.md](references/docs/reference.md) 的「机器真源优先」，治理流程见 [refactor.md](references/workflow/refactor.md)。
+
 ### 体系、门禁与可选模块（`references/workflow/`）
 
 | 任务 | 打开 |
 |---|---|
 | 目录建构与各类文档体量上限 | [layout.md](references/workflow/layout.md) |
-| 门禁规则（G1–G14）、按闸开关与 CLI 用法 | [gates.md](references/workflow/gates.md) + [scripts/check-docs.mjs](scripts/check-docs.mjs) |
+| 门禁规则（G1–G14）、按闸开关、接入守则与 CLI 用法 | [gates.md](references/workflow/gates.md) + [scripts/check-docs.mjs](scripts/check-docs.mjs) |
 | 收尾审计：排查文档腐化信号 | [doc-rot.md](references/workflow/doc-rot.md) |
+| 重构膨胀 / 腐化的文档体系（清墓碑、删镜像、合并碎片、换语义锚点） | [refactor.md](references/workflow/refactor.md) |
 | （可选）本地看板与跨会话 WIP | [board-wip.md](references/workflow/board-wip.md) + [board.template.md](assets/board.template.md) / [wip.template.md](assets/wip.template.md) |
 | （可选）Agent 持久化记忆（`MEMORY.md`）解耦 | [memory.md](references/workflow/memory.md) |
 
-> **门禁脚本路径**：临时检查直接运行 `node <skill-dir>/scripts/check-docs.mjs --root <repo>`；决定纳入项目 CI 时再复制到目标仓库的 `scripts/` 目录。
+> **体量门禁是双重度量**：行数 + 字节任一超线都告警，另有反压行阈值拦住「压行做得低行数、单行却超长」的变形；行数线、字节上限与反压行阈值的默认值统一见 [layout.md](references/workflow/layout.md) 的常量表。门禁报超线时先删镜像、清墓碑，再按 [refactor.md](references/workflow/refactor.md) 重构。
+>
+> **门禁脚本路径**：临时检查直接运行 `node <skill-dir>/scripts/check-docs.mjs --root <repo>`；
+> 决定纳入项目 CI 时再把 `check-docs.mjs` 与自测文件 `check-docs.selftest.mjs` 一起复制到目标仓库的 `scripts/` 目录。
+> 接入时替代旧的自研文档脚本，不双轨并存；不要把本 Skill 的规范文档复制到业务仓 `docs/standards/`（接入守则见 [gates.md](references/workflow/gates.md)）。
 
 ## 内容归位表
 
@@ -77,6 +90,7 @@ tags: [documentation, agents, standards, lint, changelog, release]
 
 - [ ] 尊重了仓库既有风格与目录约定；涉及删文件或改体例已获用户确认
 - [ ] 无多头重复真源；未把过程草稿、易变手写计数或无主体将来时写进正文
+- [ ] 已有机器真源的事实只写指针与不变量，没有手抄的枚举、常量值表或用例清单；没有被取代的墓碑条文，也没有按版本 / 轮次追加的编年史章节
 - [ ] 发版改动已按 `CHANGELOG.md` → `docs/releases/` → `README` 联动核对
 - [ ] 若启用了本地看板/WIP：挂起任务「下一步」可执行，完成任务已蒸馏并删 WIP
 - [ ] 已运行门禁脚本（或项目既有检查）确认无新增红线错误（审计项见 [doc-rot.md](references/workflow/doc-rot.md)）
