@@ -6,6 +6,28 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
+### Added
+
+- **新增文档体系重构协议**：`references/workflow/refactor.md` 定义五条量化重构触发器（契约体量或份数超线、压行绕门禁、墓碑与编年史、大版本或核心架构重构节点、旧编号与多套门禁锁死），命中两条及以上时应主动提议重构；并给出四步流水线：清墓碑 → 删镜像 → 合并碎片 → 换语义锚点，另附完成后验证与回归检查清单。
+- **补齐内核原则「机器真源优先（Machine-Readable Truth First）」**：`SKILL.md` 的「内核原则」与 `references/docs/spec.md`、`references/docs/reference.md` 同步补入——凡已有 TS 类型、JSON 基线、CSS Token、代码常量表或自动化测试守卫的事实，文档只写指针与设计意图 / 不变量，严禁手抄枚举或用例清单。
+- **门禁新增字节上限与反压行告警（G10 / G11）**：`LIMITS` 新增 UTF-8 字节默认上限（`AGENTS.md` 6 KB、契约 15 KB、规范 20 KB、参考 30 KB）与单行长度阈值 `maxLineLength` 400 字符，均可在 `.docs-standards.json` 的 `limits` 中覆盖；剥离围栏代码块、HTML 注释与纯 URL 后按 Unicode 码点逐行计长，超长单行记 `warn` 提示疑似压行绕门禁。
+- **腐化清单增补两条信号**：`references/workflow/doc-rot.md` 新增第 11 条「代码/测试镜像膨胀」（逐函数抄 `file-map`、逐条抄自动化测试用例清单 → 删枚举，只留模块边界与测试命令）与第 12 条「压行变形绕门禁」（行数合规但单行超长、字节密度畸高 → 触发 `refactor.md` 重构）。
+- **补充拆分后的正 / 负向自测**：新增字节上限（含 `limits` 覆盖与非法值回退）、单行超长告警（围栏 / 纯 URL 不误报、可配置）、G4 松绑形态（领域分节通过、缺范围说明红、缺验收 / 验证入口红、`真源:` 可执行验证通过、三节兼容）等用例，`--selftest` 仍保持命令兼容。
+
+### Changed
+
+- **`references/docs/spec.md` 松绑契约章节形态并重排引用口径**：契约的 `##` 可按领域自由划分，不再强制全部内容挤进单一 `## 条款` 大桶，只需范围说明（`## 范围` 或导语）与验收 / 验证入口（`## 验收` 或 `真源:` 指向可执行验证），既有三节契约保持向后兼容；跨文件引用默认推荐标准 Markdown 相对链接，裸 `§x.y` 降为可选而非默认首选；类型表同步更新。
+- **`references/workflow/gates.md` 同步 G4 判据并补充接入守则**：G4 按松绑后的范围说明 / 验收或验证入口判定；明示禁止双轨文档门禁并存（接入时应替代项目旧自研文档脚本）、禁止把 Skill 自身规范文档复制到业务仓 `docs/standards/`；G7 / G10 / G11 / G13 说明同步到新口径，脚本说明改为拆分后的两文件形态。
+- **把 `scripts/check-docs.mjs` 的自测拆出以给运行时脚本瘦身**：原末尾约 1,240 行 `--selftest` 夹具与用例移至同目录 `scripts/check-docs.selftest.mjs`，`check-docs.mjs --selftest` 动态加载运行；业务仓只 vendored 主脚本而未带自测文件时给出清晰提示并以退出码 1 结束。`references/workflow/layout.md` 的唯一常量表扩为行数 / 字节 / 反压行三列，并给出 `limits` 可覆盖键名。
+- **`SKILL.md` 任务路由挂入重构协议**：新增「重构膨胀 / 腐化的文档体系 → `references/workflow/refactor.md`」入口，并补充机器真源优先的速览段、门禁脚本两文件同目录复制与接入守则提示。
+
+### Fixed
+
+- **修复 `references/docs/spec.md` 的失效引用**：把指向 `SKILL.md`「七条铁律」第 7 条的断链改为指向现行「执行协议与优先级」。
+- **明确两条文档反模式**：`references/docs/spec.md` 写死禁止按版本 / 迭代追加 `附录 A/B/C`、`附录 A…Z` 或 `Round N` 等编年史章节，并把 `~~...~~` 删除线条文与编年史列为反模式；被取代的旧决策直接删除，历史归 `git log`。
+
 ## [1.3.1] - 2026-11-28
 
 ### Added
@@ -74,7 +96,8 @@
 
 - **首个完整版本**：提供分文档编写细则、可填模板及零依赖 G1–G14 文档门禁脚本 `check-docs.mjs`。
 
-[Unreleased]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.3.1...HEAD
+[Unreleased]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.4.0...HEAD
+[1.4.0]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.3.1...dev-docs-standards/v1.4.0
 [1.3.1]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.3.0...dev-docs-standards/v1.3.1
 [1.3.0]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.2.5...dev-docs-standards/v1.3.0
 [1.2.5]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.2.4...dev-docs-standards/v1.2.5
