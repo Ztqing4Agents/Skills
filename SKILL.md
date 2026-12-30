@@ -35,7 +35,7 @@ tags: [documentation, agents, standards, lint, changelog, release]
 | 档位 | 适用场景 | 推荐配置 |
 |---|---|---|
 | **Lite** | 个人工具、小仓 | `README.md` + `AGENTS.md`，外部直跑 |
-| **Standard** | 常规开源/团队 | 补 `CHANGELOG.md`、`docs/releases/`、`spec.md` |
+| **Standard** | 常规开源/团队 | 补 `spec.md` / `docs/spec.md` 与按需的 `CHANGELOG.md`（有 SemVer 发版时才配）、`docs/releases/` |
 | **Full** | 长期多会话工程 | 契约/参考头注（G2–G5）、看板/WIP（G12，`workDir` 定目录） |
 
 形态字段按需关闭：无 SemVer 发版设 `changelogFiles: []`（跳 G6）；无本地看板设 `workDir: null`（跳 G12）；清单无 `description` 设 `descriptionSource: null`（G13 保留行数）。

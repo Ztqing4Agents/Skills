@@ -18,7 +18,9 @@
 > 规模上限：<按类型档位填数字>
 ```
 
-档位见 [layout.md](layout.md)「档位与行数线」：`契约` 对应字节键 `contractBytes`，`规范` 对应 `specBytes`，勿混用；README.md、README.<lang>.md、AGENTS.md、CHANGELOG.md、docs/releases/** 豁免头注。模板：[spec.template.md](../assets/spec.template.md)、[reference.template.md](../assets/reference.template.md)。冒号体例：正文写 `` `类型:` ``（半角），头注写 `> 类型：…`（全角）；门禁都认。
+档位见 [layout.md](layout.md)「档位与行数线」：`契约` 对应字节键 `contractBytes`，`规范` 对应 `specBytes`，勿混用；README.md、README.<lang>.md、AGENTS.md、CHANGELOG.md、docs/releases/** 豁免头注。
+
+模板：[spec.template.md](../assets/spec.template.md)、[reference.template.md](../assets/reference.template.md)。冒号体例：正文写 `` `类型:` ``（半角），头注写 `> 类型：…`（全角）；门禁都认。
 
 ## 章节：按领域划分，锚点固定
 
@@ -55,7 +57,7 @@
 - 禁止删除线留墓碑：旧决策直接删，不用 `~~...~~` 保留，也不写「已废止 / 已由 X 取代」再附新旧两段；查旧说法用 `git log`。
 - 反例：✗ `## 附录 B · Round 7 补充`、`## 附录 C · v2 新增`——要先懂历史才知哪条现行；✗ `~~旧方案：同步写入~~ 已废止，改为异步队列`——旧行为留正文，真源两处。
 - 发现编年史或墓碑，按 [audit-and-refactor.md](audit-and-refactor.md) 清墓碑，不补「现行」标记。
-- 追加的条件是条目自有锚点或触发器；只增不减即腐化，见 [audit-and-refactor.md](audit-and-refactor.md)「腐化信号」。
+- 追加的条件是条目自有锚点或触发器；只增不减即腐化，见 [audit-and-refactor.md](audit-and-refactor.md#文档腐化信号四个正交维度)。
 
 ## 三条边界
 
