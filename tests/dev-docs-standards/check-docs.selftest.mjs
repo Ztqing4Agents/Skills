@@ -1980,7 +1980,7 @@ function selftestCases() {
           '',
           '## 硬约束',
           '',
-          '1. **只看契约**：见 [范围](spec.md#范围) 与 [验收](spec.md#验收清单)。',
+          '1. **只看契约**：见 [范围](spec.md#范围) 与 [验收](spec.md#验收-1)。',
           '',
           '## 文档地图',
           '',
@@ -2014,13 +2014,15 @@ function selftestCases() {
           '',
           '## 验收',
           '',
-          '见 [范围](#范围)、[1.2 导出](#12-导出) 与 [标题](#%E6%A0%87%E9%A2%98demo%E4%B8%8E-%E9%87%8D%E7%82%B9)。',
+          '见 [范围](#范围)、[1.2 导出](#12-导出)、[标题](#%E6%A0%87%E9%A2%98demo%E4%B8%8E-%E9%87%8D%E7%82%B9) 与 [常量](#max_retry_count)。',
           '',
           '## 验收',
           '',
           '## 验收',
           '',
           '## 标题（`demo()`）与 **重点**',
+          '',
+          '## MAX_RETRY_COUNT',
           '',
           '- `node -e "console.log(require(\'./demo.js\')())"` 输出 1。',
           '',
@@ -2065,6 +2067,25 @@ function selftestCases() {
           assert(anchors.length === 2, `应只报跨文件与同文件两处坏锚点，实报 ${anchors.length}：${anchors.map((i) => `${i.file}:${i.line} ${i.message}`).join('; ')}`);
           assert(anchors.some((i) => i.file === 'AGENTS.md' && /spec\.md#不存在的章节/.test(i.message)), `跨文件坏锚点应报在 AGENTS.md：${anchors.map((i) => i.message).join('; ')}`);
           assert(anchors.some((i) => i.file === 'spec.md' && /#压根没有/.test(i.message)), `同文件坏锚点应报在 spec.md：${anchors.map((i) => i.message).join('; ')}`);
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: "G8 标题锚点·同文件多链接去重：先链合法 a.md#有效、再链坏 a.md#不存在 仍判红",
+      run() {
+        const files = cleanFixtureFiles();
+        files['spec.md'] = files['spec.md'].replace(
+          '只覆盖演示模块，编号见 §1.2。',
+          '只覆盖演示模块；见 [合法锚点](spec.md#范围) 与 [坏锚点](spec.md#压根没有)。',
+        );
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          const anchors = report.red.filter((i) => i.gate === 'G8' && /标题锚点不存在/.test(i.message));
+          assert(anchors.length === 1, `同文件先合法后坏锚点应仍报 1 条坏锚点，实报 ${anchors.length}：${anchors.map((i) => `${i.file}:${i.line} ${i.message}`).join('; ')}`);
+          assert(anchors.some((i) => i.file === 'spec.md' && /spec\.md#压根没有/.test(i.message)), `坏锚点应指向 spec.md#压根没有：${anchors.map((i) => i.message).join('; ')}`);
         } finally {
           removeFixture(root);
         }

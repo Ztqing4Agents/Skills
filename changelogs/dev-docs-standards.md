@@ -8,14 +8,14 @@
 
 ### Added
 
- - **G8 同仓 Markdown 标题锚点校验**：对指向本仓 `.md` 的相对链接与同文件 `#heading` 链接，在文件存在后继续按 GitHub 通用 slug 规则校验标题命中；占位符与外部 URL 跳过，未命中判红。
- - **G13 多语言 README 行数上限**：根级 `README.<lang>.md` 与主 `README.md` 同按 `limits.readme` 检查行数（告警，不查字节与反压行），跨语种描述比对逻辑保持不变。
+- **G8 同仓 Markdown 标题锚点校验**：对指向本仓 `.md` 的相对链接与同文件 `#heading` 链接，在文件存在后继续按 GitHub 通用 slug 规则校验标题命中；占位符与外部 URL 跳过，未命中判红。
+- **G13 多语言 README 行数上限**：根级 `README.<lang>.md` 与主 `README.md` 同按 `limits.readme` 检查行数（告警，不查字节与反压行），跨语种描述比对逻辑保持不变。
 
 ### Changed
 
- - **G4 可执行验证词表扩充**：`真源:` 认可 `go`、`cargo`、`make`、`just`、`python`、`python3`、`uv`、`bash`、`sh` 等主流工具链命令，保留既有命令。
- - **入口与细则体系重构**：`SKILL.md` 压至 6 KB 内，按规模分层启用与 SemVer 发版节奏解耦，通过 `changelogFiles: []`、`workDir: null`、`descriptionSource: null` 等一等配置字段按需关闭检查；明确单份契约/参考支持「根平铺」或「`docs/` 平铺」二选一并在 `AGENTS.md` 文档地图登记，拉齐 `.agents/MEMORY.md` 入库与看板口径，声明规范面向中文工程文档（支持双语 README）。
- - **参考与审计规则去重**：`reference.md` 改为外部探测示例并禁止 `grep` 本仓业务代码充当外部验证；`audit-and-refactor.md` 按真源分裂、镜像膨胀、历史残留、容器错位四个正交维度精简腐化信号，补入容器错位与代码注释影子文档；`gates.md`、`readme.md` 与四份模板同步对齐门禁口径与语义锚点示例。
+- **G4 可执行验证词表扩充**：`真源:` 认可 `go`、`cargo`、`make`、`just`、`python`、`python3`、`uv`、`bash`、`sh` 等主流工具链命令，保留既有命令。
+- **入口与细则体系重构**：`SKILL.md` 压至 6 KB 内，按规模分层启用与 SemVer 发版节奏解耦，通过 `changelogFiles: []`、`workDir: null`、`descriptionSource: null` 等一等配置字段按需关闭检查；明确单份契约/参考支持「根平铺」或「`docs/` 平铺」二选一并在 `AGENTS.md` 文档地图登记，拉齐 `.agents/MEMORY.md` 入库与看板口径，声明规范面向中文工程文档（支持双语 README）。
+- **参考与审计规则去重**：`reference.md` 改为外部探测示例并禁止 `grep` 本仓业务代码充当外部验证；`audit-and-refactor.md` 按真源分裂、镜像膨胀、历史残留、容器错位四个正交维度精简腐化信号，补入容器错位与代码注释影子文档；`gates.md`、`readme.md` 与四份模板同步对齐门禁口径与语义锚点示例。
 
 ## [1.4.1] - 2026-12-27
 

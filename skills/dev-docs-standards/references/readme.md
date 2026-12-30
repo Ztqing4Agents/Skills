@@ -55,7 +55,7 @@
 
 ## 长度与防腐化
 
-- 体量警报线见 [layout.md](layout.md) 的档位表（门禁 G13 只告警；`README.md` 与根级 `README.<lang>.md` 同按 `limits.readme` 查行数，默认 120 行可覆盖；多语言版不查字节与反压行、不做描述一致性比对）。
+- 体量警报线见 [layout.md](layout.md) 的档位表（门禁 G13 只告警；`README.md` 与根级 `README.<lang>.md` 同按 `limits.readme` 查行数，默认 120 行可覆盖；多语言版不查字节与反压行；仅跨语种场景下改校 `README.en.md` 首段）。
 - **真源同步**：宿主兼容下限或包名变更时，优先通过同步脚本（如 `sync-hosts`）回写徽标与文档，减少手改漂移；发版前对照最新 `CHANGELOG.md` 核查 README 是否有过时表述。
 - **截图保鲜**：截图放在对应功能节旁边，界面大改时同步重截。
 

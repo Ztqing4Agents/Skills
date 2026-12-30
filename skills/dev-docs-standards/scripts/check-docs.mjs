@@ -1454,15 +1454,19 @@ function gateG8(ctx) {
         if (rawPath === '' && fragment !== '') {
           // 同文件锚点链接（#heading）：目标即当前文档
           const key = `#${fragment}`;
-          if (checked.has(`link:${key}`)) continue;
-          checked.add(`link:${key}`);
+          const checkedKey = `link:${key}`;
+          if (checked.has(checkedKey)) continue;
+          checked.add(checkedKey);
           checkFragment('', fragment, rel, i + 1, '同文件链接');
           continue;
         }
         if (!target) continue;
         const key = normalizeRelPath(target);
-        if (checked.has(`link:${key}`)) continue;
-        checked.add(`link:${key}`);
+        // 去重键含锚点：同一文件先链合法锚点、再链坏锚点时不能被跳过；
+        // 文件不存在时仍按目标路径去重（无锚点），同一不存在文件只报一条。
+        const checkedKey = fragment ? `link:${key}#${fragment}` : `link:${key}`;
+        if (checked.has(checkedKey)) continue;
+        checked.add(checkedKey);
         const candidates = target.startsWith('/')
           ? [path.join(ctx.root, target.slice(1))]
           : [path.join(ctx.root, dir, target), path.join(ctx.root, target)];
@@ -1690,7 +1694,7 @@ function headingSlugs(headings) {
       .toLowerCase();
     let slug = '';
     for (const ch of text) {
-      if (/[\p{L}\p{N}\s-]/u.test(ch)) slug += /\s/u.test(ch) ? '-' : ch;
+      if (/[\p{L}\p{N}\s_-]/u.test(ch)) slug += /\s/u.test(ch) ? '-' : ch;
     }
     slug = slug.replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '');
     if (!slug) continue;
@@ -2375,7 +2379,6 @@ function listWipFiles(absDir) {
 function gateG13(ctx) {
   const { report } = ctx;
   const mainDoc = getDoc(ctx, 'README.md');
-  const rel = 'README.md';
   if (mainDoc.missing) {
     report.addSkip('G13', 'README.md 不存在，README 体量与描述跳过');
     return;
@@ -2420,7 +2423,7 @@ function gateG13(ctx) {
     return;
   }
 
-  compareFirstSentence(ctx, report, rel, paragraph, description);
+  compareFirstSentence(ctx, report, 'README.md', paragraph, description);
 }
 
 /** 纯 ASCII 字符串（英文）；空串不算。 */

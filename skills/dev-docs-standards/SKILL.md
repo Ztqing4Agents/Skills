@@ -37,11 +37,8 @@ tags: [documentation, agents, standards, lint, changelog, release]
 | **Lite** | 个人工具、小仓 | `README.md` + `AGENTS.md`，外部直跑 |
 | **Standard** | 常规开源/团队 | 补 `CHANGELOG.md`、`docs/releases/`、`spec.md` |
 | **Full** | 长期多会话工程 | 契约/参考头注（G2–G5）、看板/WIP（G12，`workDir` 定目录） |
-| 形态字段 | 关掉的检查 | 配置写法 |
-|---|---|---|
-| 无 SemVer 发版 | 变更档案与 Release | `changelogFiles: []`（G6 跳过） |
-| 无本地看板 / WIP | 工作现场一致性 | `workDir: null`（G12 跳过） |
-| 清单无 `description` | 首段字面比对 | `descriptionSource: null`（G13 保留行数） |
+
+形态字段按需关闭：无 SemVer 发版设 `changelogFiles: []`（跳 G6）；无本地看板设 `workDir: null`（跳 G12）；清单无 `description` 设 `descriptionSource: null`（G13 保留行数）。
 
 ## 核心文档
 

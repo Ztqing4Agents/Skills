@@ -67,10 +67,10 @@ node tests/dev-docs-standards/check-docs.selftest.mjs   # 源仓自测入口（�
 ## 关键实现口径与已知边界
 
 - **扫描范围**：`git ls-files` + 未跟踪 `*.md`，剔除 `exclude`、`.agents/**`、`<workDir>/**`、`.gitignore`；无 git 时目录遍历记 `G0 skip`。
- - **G8 去重与解析**：按「链接>地图>正文路径」三趟扫描，同文件同目标只报一条；含 `<`、`{`、`*`、`…` 的占位跳过；正文只校 `.md`，目录交地图。文件存在后，同仓 `.md` 相对链接与同文件 `#heading` 继续校验标题 slug（先 `decodeURIComponent`，去行内代码/加粗/链接语法、转小写、保留 Unicode 字母数字/连字符/空格→`-`、去标点，同名标题 `-1`/`-2` 递增）；外部 URL 与非 `.md` 文件跳过锚点校验。
+- **G8 去重与解析**：按「链接>地图>正文路径」三趟扫描，同文件同目标只报一条；含 `<`、`{`、`*`、`…` 的占位跳过；正文只校 `.md`，目录交地图。文件存在后，同仓 `.md` 相对链接与同文件 `#heading` 继续校验标题 slug（先 `decodeURIComponent`，去行内代码/加粗/链接语法、转小写、保留 Unicode 字母数字/连字符/空格→`-`、去标点，同名标题 `-1`/`-2` 递增）；外部 URL 与非 `.md` 文件跳过锚点校验。
 - **G12 skip 边界**：仅 `<workDir>` 不存在（或为 null）才跳过；目录在而缺 BOARD.md 必判红。强校验分隔行与 `\|` 转义，滤非文件条目（防 `EISDIR`），并校验归档倒序、活跃区衔接。
 - **G9/G14 豁免**：先剥围栏代码块与行内代码；G14 另抹掉「第 N 条」与 `§x.y` 编号引用。
- - **已知边界**：G7/G8 只证明坐标、文件与标题锚点存在，挡不住「代码改值而文档未更新」，也不校验 HTML `<a id>` 或非 GitHub 渲染器的 slug 差异——门禁 0 red 不等于无问题，靠 [audit-and-refactor.md](audit-and-refactor.md) 审计；`*.template.md` 不豁免；G13 只约束 README 行数与描述，不做字节与反压行检查。
+- **已知边界**：G7/G8 只证明坐标、文件与标题锚点存在，挡不住「代码改值而文档未更新」，也不校验 HTML `<a id>` 或非 GitHub 渲染器的 slug 差异——门禁 0 red 不等于无问题，靠 [audit-and-refactor.md](audit-and-refactor.md) 审计；`*.template.md` 不豁免；G13 只约束 README 行数与描述，不做字节与反压行检查。
 
 ## 修改与协作纪律
 
