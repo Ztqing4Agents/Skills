@@ -204,7 +204,7 @@ function usage() {
     '',
     `闸清单: ${Object.keys(GATES).join(' ')}`,
     ...Object.entries(GATES).map(([id, meta]) => `  ${id} ${meta.title}（${meta.severity}）`),
-  '  G0 环境与不可判定（git 不可用 → skip；文件读不到 / 配置解析失败 → red），skip 不计入 red/warn',
+    '  G0 环境与不可判定（git 不可用 → skip；文件读不到 / 配置解析失败 → red），skip 不计入 red/warn',
     '',
     '输出契约: <相对路径>:<行号> G<n> <red|warn> <一句话原因>',
     '          docs-standards: <red> red, <warn> warn, <skip> skip',
