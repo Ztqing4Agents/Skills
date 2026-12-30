@@ -8,7 +8,7 @@
 
 ### Added
 
-- **G8 同仓 Markdown 标题锚点校验**：对指向本仓 `.md` 的相对链接与同文件 `#heading` 链接，在文件存在后继续按 GitHub 通用 slug 规则校验标题命中；占位符与外部 URL 跳过，未命中判红。
+- **G8 同仓 Markdown 标题锚点校验**：对指向本仓 `.md` 的相对链接与同文件 `#heading` 链接，在文件存在后继续按 GitHub 通用 slug 规则校验标题命中（兼容严格连续连字符 slug），并同步覆盖 G12 看板 `依据` 列的 `#heading` 校验；占位符与外部 URL 跳过，未命中判红。
 - **G13 多语言 README 行数上限**：根级 `README.<lang>.md` 与主 `README.md` 同按 `limits.readme` 检查行数（告警，不查字节与反压行），跨语种描述比对逻辑保持不变。
 
 ### Changed

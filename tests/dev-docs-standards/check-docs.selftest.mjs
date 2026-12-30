@@ -2092,6 +2092,73 @@ function selftestCases() {
       },
     },
     {
+      name: "G8 严格 GitHub 连续连字符锚点：`## [1.4.1] - 2026-12-27`、`## A & B` 严格 slug 与单连字符变体均通过",
+      run() {
+        const files = cleanFixtureFiles();
+        files['spec.md'] = files['spec.md'].replace(
+          '只覆盖演示模块，编号见 §1.2。',
+          '见 [版本](#141---2026-12-27)、[版本紧凑](#141-2026-12-27)、[A&B](#a--b)、[A&B紧凑](#a-b)。',
+        );
+        files['spec.md'] += '\n## [1.4.1] - 2026-12-27\n\n## A & B\n';
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          assert(report.red.length === 0, `严格 GitHub 连续连字符锚点均应通过：${report.red.map((i) => `${i.file}:${i.line} ${i.gate} ${i.message}`).join('; ')}`);
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: "G8 目录防御：名为 foo.md 的目录带 `#anchor` 不误报「标题锚点不存在」",
+      run() {
+        const files = cleanFixtureFiles();
+        files['AGENTS.md'] = [
+          '# AGENTS',
+          '',
+          '开工先读 `spec.md`，另见 [目录锚点](foo.md#anything)。',
+          '',
+          '## 文档地图',
+          '',
+          '| 类型 | 放哪 |',
+          '|---|---|',
+          '| 契约 | `spec.md` |',
+          '',
+        ].join('\n');
+        files['foo.md/keep.txt'] = '占位\n';
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          assert(!report.red.some((i) => /标题锚点不存在/.test(i.message)), `名为 foo.md 的目录不应误报标题锚点不存在：${report.red.map((i) => i.message).join('; ')}`);
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: "G12 看板 `依据` 列 `#heading` 锚点：合法通过、坏锚点判红、同格先合法后坏仍判红",
+      run() {
+        const files = cleanFixtureFiles();
+        files['docs/spec.md'] = files['spec.md'].replace('## 范围', '## 有效标题');
+        const cases = [
+          { basis: 'docs/spec.md#有效标题', wantRed: false },
+          { basis: 'docs/spec.md#不存在', wantRed: true },
+          { basis: 'docs/spec.md#有效标题 与 docs/spec.md#不存在', wantRed: true },
+        ];
+        for (const { basis, wantRed } of cases) {
+          const fixture = { ...files, ['.agents/work/BOARD.md']: boardFixture({ todoRows: [`| U1 | P1 | 校依据 | 待开始 | 打开 \`docs/spec.md\` | ${basis} | 2026-01-03 |`] }) };
+          const root = makeFixture(fixture);
+          try {
+            const report = runChecks({ root });
+            const hits = report.red.filter((i) => i.gate === 'G12' && /标题锚点不存在/.test(i.message));
+            assert(wantRed ? hits.length === 1 : hits.length === 0, `依据 ${basis}：期望 ${wantRed ? '1' : '0'} 条 G12 标题锚点红，实报 ${hits.length}（${hits.map((i) => i.message).join('; ')}）`);
+          } finally {
+            removeFixture(root);
+          }
+        }
+      },
+    },
+    {
       name: "G13 多语言 README：README.<lang>.md 行数超线报 warn、合规不报，描述比对逻辑不变",
       run() {
         const files = cleanFixtureFiles();

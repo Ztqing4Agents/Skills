@@ -13,11 +13,11 @@
 | G5 | 参考类时效 | `采集日期:` 为 `YYYY-MM-DD`；超期告警 | 缺→红 / 超期→告警 |
 | G6 | CHANGELOG 结构 | `changelogFiles` 命中的日志（默认 CHANGELOG.md、`changelogs/*.md`）：含 `## [Unreleased]`、合法版本标题与官方六类 `###` | 红 |
 | G7 | 指路坐标存活 | 契约内 `§x.y`/`附录 X.n` 命中标题编号；`AGENTS.md 硬约束 N` 命中 `^N. **`。裸编号非首选，写出的须能命中 | 红 |
-| G8 | 引用可达 | Markdown 相对链接、文档地图、正文 `docs/…`/`.agents/…` 文件存在（同目标去重）；同仓 `.md` 相对链接与同文件 `#heading` 锚点须命中目标标题 slug（GitHub 通用规则，占位符与外部 URL 跳过） | 红 |
+| G8 | 引用可达 | Markdown 相对链接、文档地图、正文 `docs/…`/`.agents/…` 文件存在（同目标去重）；同仓 `.md` 相对链接与同文件 `#heading` 锚点须命中目标标题 slug（兼容 GitHub 严格连续连字符 slug，占位符与外部 URL 跳过） | 红 |
 | G9 | 零行号 | 正文不得出现 `file.ext:123` 或「第 N 行」（剥代码块与行内代码后匹配） | 红 |
 | G10 | AGENTS 体量 | `AGENTS.md` 行数或字节超档（见 [layout.md](layout.md) `agents`/`agentsBytes`），或有超长单行（反压行） | 告警 |
 | G11 | 文档体量 | 带 `规模上限:` 的文档行数或字节超档（字节线按 `类型:` 取 [layout.md](layout.md)），或有超长单行（反压行） | 告警 |
-| G12 | 工作现场一致性 | `<workDir>` 下 BOARD.md/BOARD-archive.md/wip/ 表头、枚举、ID 唯一、依据坐标、commit 与双向绑定 | 红（无目录或 `workDir: null` 跳过） |
+| G12 | 工作现场一致性 | `<workDir>` 下 BOARD.md/BOARD-archive.md/wip/ 表头、枚举、ID 唯一、依据坐标（含 `文件.md#heading` 同步校验标题锚点）、commit 与双向绑定 | 红（无目录或 `workDir: null` 跳过） |
 | G13 | README 体量与描述 | 根 `README.md` 与 `README.<lang>.md` 均按 `limits.readme` 查行数（不查字节与反压行）；`README.md` 首段（跳过导航/徽标行）与 `descriptionSource` 不一致。跨语种：英文纯 ASCII `description` + 含 CJK 汉字的 `README.md` 首段时，改校同级 `README.en.md` 首段；无该文件或取不到其首段则跳过字面比对并记 `skip`（可显式配 `descriptionSource: null`） | 告警 |
 | G14 | 计数与承诺词 | 手写易变计数（`共 N 条`/`N 条<名词>`/`N 个文件`）；裸写 `后续版本`/`以后会`/`即将` 无看板 ID | 计数→告警 / 承诺词→红 |
 
@@ -67,8 +67,8 @@ node tests/dev-docs-standards/check-docs.selftest.mjs   # 源仓自测入口（�
 ## 关键实现口径与已知边界
 
 - **扫描范围**：`git ls-files` + 未跟踪 `*.md`，剔除 `exclude`、`.agents/**`、`<workDir>/**`、`.gitignore`；无 git 时目录遍历记 `G0 skip`。
-- **G8 去重与解析**：按「链接>地图>正文路径」三趟扫描，同文件同目标只报一条；含 `<`、`{`、`*`、`…` 的占位跳过；正文只校 `.md`，目录交地图。文件存在后，同仓 `.md` 相对链接与同文件 `#heading` 继续校验标题 slug（先 `decodeURIComponent`，去行内代码/加粗/链接语法、转小写、保留 Unicode 字母数字/连字符/空格→`-`、去标点，同名标题 `-1`/`-2` 递增）；外部 URL 与非 `.md` 文件跳过锚点校验。
-- **G12 skip 边界**：仅 `<workDir>` 不存在（或为 null）才跳过；目录在而缺 BOARD.md 必判红。强校验分隔行与 `\|` 转义，滤非文件条目（防 `EISDIR`），并校验归档倒序、活跃区衔接。
+- **G8 去重与解析**：按「链接>地图>正文路径」三趟扫描，同文件同目标只报一条；含 `<`、`{`、`*`、`…` 的占位跳过；正文只校 `.md`，目录交地图。文件存在且为可读 `.md` 文件后，同仓 `.md` 相对链接与同文件 `#heading` 继续校验标题 slug（先 `decodeURIComponent`，去行内代码/加粗/链接语法、`.trim()`、转小写、保留 Unicode 字母数字/下划线/连字符/空格→`-`、去标点，兼容 GitHub 严格连续连字符 slug 与压缩单连字符变体，同名标题 `-1`/`-2` 递增）；外部 URL、非 `.md` 文件与目录跳过锚点校验。
+- **G12 skip 边界**：仅 `<workDir>` 不存在（或为 null）才跳过；目录在而缺 BOARD.md 必判红。强校验分隔行与 `\|` 转义，滤非文件条目（防 `EISDIR`），并校验归档倒序、活跃区衔接；看板 `依据` 列的 `文件.md#heading` 同步校验标题锚点。
 - **G9/G14 豁免**：先剥围栏代码块与行内代码；G14 另抹掉「第 N 条」与 `§x.y` 编号引用。
 - **已知边界**：G7/G8 只证明坐标、文件与标题锚点存在，挡不住「代码改值而文档未更新」，也不校验 HTML `<a id>` 或非 GitHub 渲染器的 slug 差异——门禁 0 red 不等于无问题，靠 [audit-and-refactor.md](audit-and-refactor.md) 审计；`*.template.md` 不豁免；G13 只约束 README 行数与描述，不做字节与反压行检查。
 

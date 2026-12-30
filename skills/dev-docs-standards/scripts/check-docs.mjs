@@ -1421,7 +1421,7 @@ function gateG8(ctx) {
       return true;
     };
 
-    /** 文件存在后，继续校验 `#fragment` 是否命中目标 Markdown 的标题 slug。 */
+    /** 文件存在且可读后，继续校验 `#fragment` 是否命中目标 Markdown 的标题 slug。 */
     const checkFragment = (target, fragment, relPath, line, label) => {
       let decoded;
       try {
@@ -1432,6 +1432,7 @@ function gateG8(ctx) {
       decoded = decoded.replace(/^#/, '').trim().replace(/\s+/g, '-');
       if (!decoded || /[<>{}*…]/.test(decoded)) return;
       const targetDoc = getDoc(ctx, relPath);
+      if (targetDoc.missing) return;
       const slugs = headingSlugs(targetDoc.headings);
       if (slugs.has(decoded.toLowerCase())) return;
       if (!claim(`anchor:${relPath}#${decoded}`)) return;
@@ -1472,7 +1473,8 @@ function gateG8(ctx) {
           : [path.join(ctx.root, dir, target), path.join(ctx.root, target)];
         const existing = candidates.find((abs) => Boolean(statSafe(abs)));
         if (existing) {
-          if (fragment && existing.endsWith('.md')) {
+          const st = statSafe(existing);
+          if (fragment && st && st.isFile() && existing.toLowerCase().endsWith('.md')) {
             const relPath = path.relative(ctx.root, existing).split(path.sep).join('/');
             checkFragment(target, fragment, relPath, i + 1, '链接');
           }
@@ -1665,9 +1667,11 @@ function cleanLinkTarget(raw) {
 }
 
 /**
- * GitHub 通用规则把 Markdown 标题转成 anchor slug：去行内代码/加粗/链接语法，
- * 转小写，保留 Unicode 字母数字、连字符与空格（空格→`-`），去标点；
- * 同名标题按出现顺序追加 `-1`、`-2` 序号后缀。
+ * GitHub 通用规则把 Markdown 标题转成 anchor slug：去行内代码/加粗/链接语法、
+ * `.trim()` 后转小写，保留 Unicode 字母数字、下划线、连字符与空格（空格→`-`），
+ * 去标点但**不压缩内部连续连字符**（如 `## [1.4.1] - 2026-12-27` → `141---2026-12-27`，
+ * `## A & B` → `a--b`）；同时收录压缩单连字符变体以兼容宽松链接。
+ * 同名标题按严格 GitHub slug 出现顺序追加 `-1`、`-2`，两个变体同步带后缀。
  * @param {Array<{level: number, text: string}>} headings
  * @returns {Set<string>} 小写 slug 集合
  */
@@ -1691,18 +1695,20 @@ function headingSlugs(headings) {
       .replace(/(^|\s)_([^_]+)_(?=\s|$)/g, '$1$2')
       .replace(/~~([^~]+)~~/g, '$1')
       .replace(/<[^>]+>/g, '')
+      .trim()
       .toLowerCase();
     let slug = '';
     for (const ch of text) {
       if (/[\p{L}\p{N}\s_-]/u.test(ch)) slug += /\s/u.test(ch) ? '-' : ch;
     }
-    slug = slug.replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '');
+    slug = slug.replace(/^-+|-+$/g, '');
     if (!slug) continue;
     const count = seen.get(slug) || 0;
     seen.set(slug, count + 1);
     const finalSlug = count === 0 ? slug : `${slug}-${count}`;
-    slugs.add(finalSlug);
+    const compact = finalSlug.replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '');
     slugs.add(finalSlug.toLowerCase());
+    if (compact) slugs.add(compact.toLowerCase());
   }
   return slugs;
 }
@@ -2249,15 +2255,38 @@ function validateBasis(ctx, rel, line, cell) {
     }
   }
 
-  // 5) 其余 `.md` 路径（按仓库根解析）
-  const mdPathRe = /(?:^|[\s（(`"'、，,；;·|])([\w.\-/]+\.md)(?![.\w])/g;
+  // 5) 其余 `.md` 路径（按仓库根解析，支持可选 `#heading` 锚点）
+  const mdPathRe = /(?:^|[\s（(`"'、，,；;·|])([\w.\-/]+\.md)(?:#([^\s、，,；;·|)）`"']+))?(?![.\w])/g;
+  const checkedAnchors = new Set(); // 同格内按 token#fragment 分别校验，不漏报
   while ((match = mdPathRe.exec(text)) !== null) {
     const token = normalizeRelPath(match[1]);
-    if (claimed.has(token)) continue;
-    claimed.add(token);
+    const fragment = match[2] || '';
+    const anchorKey = `${token}#${fragment}`;
+    if (checkedAnchors.has(anchorKey)) continue;
+    checkedAnchors.add(anchorKey);
     recognized += 1;
-    if (!statSafe(path.join(ctx.root, token))) {
-      report.add('G12', 'red', rel, line, `依据 里的文件不存在：${token}`);
+    const st = statSafe(path.join(ctx.root, token));
+    if (!st || !st.isFile()) {
+      if (!claimed.has(token)) {
+        claimed.add(token);
+        report.add('G12', 'red', rel, line, `依据 里的文件不存在：${token}`);
+      }
+      continue;
+    }
+    if (fragment && !/[<>{}*…]/.test(fragment) && token.toLowerCase().endsWith('.md')) {
+      let decoded;
+      try {
+        decoded = decodeURIComponent(fragment);
+      } catch {
+        decoded = fragment;
+      }
+      decoded = decoded.replace(/^#/, '').trim().replace(/\s+/g, '-');
+      if (decoded) {
+        const slugs = headingSlugs(getDoc(ctx, token).headings);
+        if (!slugs.has(decoded.toLowerCase())) {
+          report.add('G12', 'red', rel, line, `依据 的标题锚点不存在：${token}#${fragment}`);
+        }
+      }
     }
   }
 
