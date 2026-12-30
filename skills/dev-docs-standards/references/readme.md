@@ -23,7 +23,7 @@
 |---|---|---|---|
 | 标题 | 必须 | `# <项目名>`（简洁清晰，不塞版本号） | 版本号 / 分支 → `CHANGELOG` / tag |
 | 顶部导航与徽标 | 可选 | 语言切换 + `[Changelog](CHANGELOG.md)` 入口（当前语言加粗对称，如 `**简体中文** \| [English](README.en.md) \| [Changelog](CHANGELOG.md)`）；仅放有真实可验证来源的徽标 | 无 CI 支撑的假徽标；用 `npm/l` 读不可变旧许可（应读仓库 `github/license`） |
-| 简介与头图 | 必须 | 第一句简短描述（< 120 字符，同语种时与 `package.json` 的 `description` 一致，不以 `>` 开头；跨语种见「存量风格与跨语种兼容」）+ 1–2 段面向**用户收益**的核心价值与主界面截图；中文版不硬贴英文 `description` | 内部架构图、底层实现词（换行符 / BOM / 像素刻度）→ 契约 |
+| 简介与头图 | 必须 | 第一句简短描述（< 120 字符，同语种且存在 `package.json` 时与 `description` 逐字一致，不以 `>` 开头；中文 README 严禁硬贴英文 `description`，无清单仓可配 `descriptionSource: null`）+ 1–2 段面向**用户收益**的核心价值与主界面截图 | 内部架构图、底层实现词（换行符 / BOM / 像素刻度）→ 契约 |
 | 核心特性 | 推荐 | 4–5 条，统一 `- **核心主题**：一句话说明用户价值` | 内部模块清单、易腐动态数字（如实时分类数/条目总数） |
 | 安装 | 默认必须 | 醒目提示生效前提（如是否需重启）；给出可直接复制的命令或界面导航路径 | 测试与门禁命令 → `AGENTS.md` |
 | 用法 | 默认必须 | 有可执行入口 → 代码块；纯 UI 插件 → 编号步骤 + 清晰操作说明；随最新正式版同步更新 | 内部字段名、像素刻度、实现原理 → 契约 |
@@ -55,11 +55,11 @@
 
 ## 长度与防腐化
 
-- 体量警报线见 [layout.md](layout.md) 的档位表（门禁 G13 只告警，双语版同口径；默认上限 120 行，可在 `.docs-standards.json` 的 `limits.readme` 覆盖）。
+- 体量警报线见 [layout.md](layout.md) 的档位表（门禁 G13 只告警；`README.md` 与根级 `README.<lang>.md` 同按 `limits.readme` 查行数，默认 120 行可覆盖；多语言版不查字节与反压行、不做描述一致性比对）。
 - **真源同步**：宿主兼容下限或包名变更时，优先通过同步脚本（如 `sync-hosts`）回写徽标与文档，减少手改漂移；发版前对照最新 `CHANGELOG.md` 核查 README 是否有过时表述。
 - **截图保鲜**：截图放在对应功能节旁边，界面大改时同步重截。
 
 ## 存量风格与跨语种兼容
 
 - 存量项目若已有成熟 README 骨架，保留其原有目录结构与语气，优先补齐过时功能说明与失效链接，不强制推倒重排。
-- **跨语种红线**：中文 `README.md` 严禁为凑 G13 在首段硬贴英文 `package.json` 的 `description`。`description` 为纯 ASCII 英文而 `README.md` 首段含 CJK 汉字时，G13 不自比中文首段：有同级 `README.en.md` 且能取到首段则改校其首段（行数仍查 `README.md`），否则跳过并记 `skip`；显式设 `"descriptionSource": null` 仍跳过（保留行数校验）。
+- **跨语种红线**：中文 `README.md` 严禁为凑 G13 在首段硬贴英文 `package.json` 的 `description`。`description` 为纯 ASCII 英文而 `README.md` 首段含 CJK 汉字时，G13 不自比中文首段：有同级 `README.en.md` 且能取到首段则改校其首段（所有根级 README 的行数仍各自校验），否则跳过字面比对并记 `skip`；显式设 `"descriptionSource": null` 仍跳过（保留行数校验）。

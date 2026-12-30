@@ -3,11 +3,11 @@
 <!--
 尖括号是占位符，逐个换成真值。
 模板本身不是交付物：第一段没填成「一句话描述」之前，门禁 G13 记 skip（取不到描述段）；填完与 description 不一致才告警。
-简短描述必须与 package.json 的 description 逐字相同，且不超过 120 个字符，不能以 > 开头。
+简短描述同语种且存在 package.json 时逐字一致，不超过 120 个字符，不能以 > 开头；中文 README 严禁硬贴英文 description；无清单仓可配 descriptionSource: null。
 如需多语言与更新日志导航，可在标题下保留一行「**简体中文** | [English](README.en.md) | [Changelog](CHANGELOG.md)」，门禁 G13 会自动跳过导航行与徽标行。
 -->
 
-<一句话简短描述：与 package.json 的 description 逐字相同，不超过 120 个字符>
+<一句话简短描述：同语种且存在 package.json 时逐字一致，不超过 120 个字符；中文不贴英文 description>
 
 <1–2 段核心价值说明：解决什么问题、安装后在哪里看到它>
 

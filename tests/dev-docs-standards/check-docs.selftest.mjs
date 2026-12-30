@@ -200,14 +200,14 @@ function goldenFilledFiles(dir) {
     'README.md': readme
       .replace('# <包名> _(<仓库名>)_', '# demo _(demo)_')
       .replace('# <项目名>', '# demo')
-      .replace('<一句话简短描述：与 package.json 的 description 逐字相同，不超过 120 个字符>', description),
+      .replace('<一句话简短描述：同语种且存在 package.json 时逐字一致，不超过 120 个字符；中文不贴英文 description>', description),
     'LICENSE': 'MIT\n',
     'CHANGELOG.md': changelog.replace(/YYYY-MM-DD/g, '2026-01-02'),
     'spec.md': spec,
     // 依据用**复合坐标**：一格里同时覆盖「文件+§编号」与「AGENTS.md 硬约束 N」两条规则，
     // 否则那条判据在金样本里永远是空转的
     '.agents/work/BOARD.md': board.replace(
-      '`<docs/x.md §2.1>`',
+      '`<docs/spec.md#小节标题>`',
       '`reference.md §1` + `AGENTS.md 硬约束 1`',
     ),
     '.agents/work/wip/U1-demo.md': (wip || '').replace('最后动：YYYY-MM-DD', '最后动：2026-01-02'),
@@ -219,8 +219,9 @@ function goldenFilledFiles(dir) {
       .replace('采集日期：YYYY-MM-DD', '采集日期：2026-11-01')
       .replace('## <结构 / 接口 / 字段>', '## 1 端点');
     files['reference.md'] = filled;
-    // 地图里若还留着「参考类 ≥2 份放 docs/reference/」的那行，就补一份到目录里
-    if (agents.includes('docs/reference/')) files['docs/reference/api.md'] = filled;
+    // 模板注释提到 docs/spec.md 与 docs/reference.md 两种单份平铺形态，金样本一并补齐
+    if (agents.includes('docs/spec.md')) files['docs/spec.md'] = files['spec.md'];
+    if (agents.includes('docs/reference.md')) files['docs/reference.md'] = filled;
   }
 
   const whitelist = [
@@ -1561,6 +1562,15 @@ function selftestCases() {
           '`node scripts/check-docs.mjs --root .`',
           '`pytest tests/`',
           '`curl -f http://127.0.0.1:8080/health`',
+          '`go test ./...`',
+          '`cargo test --workspace`',
+          '`make check`',
+          '`just verify`',
+          '`python -m pytest tests/`',
+          '`python3 scripts/verify.py`',
+          '`uv run pytest`',
+          '`bash scripts/check.sh`',
+          '`sh scripts/verify.sh`',
           '`tests/domain.mjs` 里的断言',
           '`src/__tests__/retry.ts`',
           '`scripts/verify-domain.mjs`',
@@ -1954,6 +1964,132 @@ function selftestCases() {
           const hit = findWarn(report, 'G13', /README \d+ 行 > 上限 120 行/);
           assert(hit, `跨语种跳过描述比对时行数告警仍应保留：${report.warn.map((i) => `${i.gate} ${i.message}`).join('; ')}`);
           assert(report.skip.some((i) => i.gate === 'G13' && /跨语种/.test(i.message)), '缺 README.en.md 时字面比对应记 skip');
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: "G8 标题锚点·正向：跨文件与同文件 `#heading`（含 URL 编码、行内代码/加粗、重复标题 -1）均通过",
+      run() {
+        const files = cleanFixtureFiles();
+        files['AGENTS.md'] = [
+          '# AGENTS',
+          '',
+          '开工先读 `spec.md`，再动手。',
+          '',
+          '## 硬约束',
+          '',
+          '1. **只看契约**：见 [范围](spec.md#范围) 与 [验收](spec.md#验收清单)。',
+          '',
+          '## 文档地图',
+          '',
+          '| 类型 | 放哪 |',
+          '|---|---|',
+          '| 契约 | `spec.md` |',
+          '',
+        ].join('\n');
+        files['spec.md'] = [
+          '# 演示契约',
+          '',
+          '> 类型：契约',
+          '> 读者：开工前要改这个模块的人',
+          '> 真源：`demo.js` 里的 `demo()`',
+          '> 更新触发：改了导出函数签名',
+          '> 规模上限：300',
+          '',
+          '## 范围',
+          '',
+          '只覆盖演示模块，编号见 §1.2。',
+          '',
+          '## 1 结构',
+          '',
+          '### 1.2 导出',
+          '',
+          '`demo()` 返回 1。',
+          '',
+          '## 条款',
+          '',
+          '`demo()` 恒返回 1（锚点：`demo()`）。',
+          '',
+          '## 验收',
+          '',
+          '见 [范围](#范围)、[1.2 导出](#12-导出) 与 [标题](#%E6%A0%87%E9%A2%98demo%E4%B8%8E-%E9%87%8D%E7%82%B9)。',
+          '',
+          '## 验收',
+          '',
+          '## 验收',
+          '',
+          '## 标题（`demo()`）与 **重点**',
+          '',
+          '- `node -e "console.log(require(\'./demo.js\')())"` 输出 1。',
+          '',
+        ].join('\n');
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          assert(report.red.length === 0, `标题锚点均存在时不应判红：${report.red.map((i) => `${i.file}:${i.line} ${i.gate} ${i.message}`).join('; ')}`);
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: "G8 标题锚点·负向：跨文件与同文件坏 `#heading` 判红，外部 URL 与占位符跳过",
+      run() {
+        const files = cleanFixtureFiles();
+        files['AGENTS.md'] = [
+          '# AGENTS',
+          '',
+          '开工先读 `spec.md`，再动手。',
+          '',
+          '## 硬约束',
+          '',
+          '1. **只看契约**：见 [跨文件锚点](spec.md#不存在的章节)。',
+          '',
+          '## 文档地图',
+          '',
+          '| 类型 | 放哪 |',
+          '|---|---|',
+          '| 契约 | `spec.md` |',
+          '',
+        ].join('\n');
+        files['spec.md'] = files['spec.md'].replace(
+          '只覆盖演示模块，编号见 §1.2。',
+          '只覆盖演示模块，编号见 §1.2；见 [同文件坏锚点](#压根没有) 与 [外部锚点](https://example.com/docs#missing) 与 [占位锚点](#<小节>)。',
+        );
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          const anchors = report.red.filter((i) => i.gate === 'G8' && /标题锚点不存在/.test(i.message));
+          assert(anchors.length === 2, `应只报跨文件与同文件两处坏锚点，实报 ${anchors.length}：${anchors.map((i) => `${i.file}:${i.line} ${i.message}`).join('; ')}`);
+          assert(anchors.some((i) => i.file === 'AGENTS.md' && /spec\.md#不存在的章节/.test(i.message)), `跨文件坏锚点应报在 AGENTS.md：${anchors.map((i) => i.message).join('; ')}`);
+          assert(anchors.some((i) => i.file === 'spec.md' && /#压根没有/.test(i.message)), `同文件坏锚点应报在 spec.md：${anchors.map((i) => i.message).join('; ')}`);
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: "G13 多语言 README：README.<lang>.md 行数超线报 warn、合规不报，描述比对逻辑不变",
+      run() {
+        const files = cleanFixtureFiles();
+        const desc = '一个用于自测的最小示例项目。';
+        files['README.en.md'] = ['# demo', '', desc, '', ...Array.from({ length: 125 }, (_, i) => `line ${i + 1}`), ''].join('\n');
+        files['README.fr.md'] = ['# demo', '', desc, '', '## Usage', '', 'Short enough.', ''].join('\n');
+        files['README.md'] = ['# demo', '', desc, '', '## 用法', '', '足够短。', ''].join('\n');
+        files[CONFIG_NAME] = `${JSON.stringify({
+          whitelist: ['README.md', 'README.en.md', 'README.fr.md', 'AGENTS.md', 'CHANGELOG.md', 'spec.md', 'docs/**'],
+          idPrefixes: ['U', 'M', 'V', 'D'],
+          descriptionSource: 'package.json',
+        }, null, 2)}\n`;
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          const lineWarns = report.warn.filter((i) => i.gate === 'G13' && /行 > 上限/.test(i.message));
+          assert(lineWarns.length === 1 && lineWarns[0].file === 'README.en.md', `只应对超限的 README.en.md 报行数告警：${lineWarns.map((i) => `${i.file} ${i.message}`).join('; ')}`);
+          assert(!lineWarns.some((i) => i.file === 'README.fr.md' || i.file === 'README.md'), '合规的 README 不应报行数告警');
+          assert(!report.warn.some((i) => i.gate === 'G13' && /不一致/.test(i.message)), '多语言 README 不应触发描述一致性比对');
         } finally {
           removeFixture(root);
         }
