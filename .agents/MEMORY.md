@@ -28,3 +28,4 @@
 
 ## 发布流程
 - folio-design 通过 origin/main 推送发布提交后，创建附注标签 folio-design/vX.Y.Z（消息 release(folio-design): vX.Y.Z）并推送该标签以触发 folio-sync-dispatch 工作流；用 git ls-remote 核对标签剥离引用指向同一发布提交。
+- skillhub publish 成功后 `/api/v1/skills/<slug>` 的 latestVersion 与 versions/<v>/signature 索引会滞后约 10 分钟才翻新；期间用 `GET /api/v1/download?slug=<slug>&version=<v>` 已能拿到 ZIP 即可确认落库，不要据 latestVersion 未更新而重发。
