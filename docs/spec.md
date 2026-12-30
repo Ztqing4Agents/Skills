@@ -42,6 +42,7 @@
 - 本仓库不写 Release Notes：一版的发布说明只进 `changelogs/<name>.md` 与 SkillHub 的版本 changelog，不另建归档目录，免得同一版说明两处各写一份。
 - 本仓库不打裸 `vX.Y.Z`：Monorepo 里裸版本号是全局命名空间，第二个技能发同一版本即撞名。发布视图不单独打 tag——视图头本身即该版本的快照，版本真源是 bundle 的 `SKILL.md`；若某个视图真的拆成独立仓库，才在那个仓库里打 `vX.Y.Z`。
 - 发布走 CLI：先 `skillhub publish skills/<name> --dry-run` 过本地预检，再带 `--changelog` 正式发布。
+- `folio-design/v*` tag 推送触发 `.github/workflows/folio-sync-dispatch.yml`（亦支持 `workflow_dispatch` 传 `tag`）：按 `skills/folio-design/sync-targets.json` 的 `targets` 数组，用 `secrets.FOLIO_DISPATCH_TOKEN` 向每个 `owner/repo` 派发 `folio-sync` 事件（`client_payload.tag` 为版本号），任一失败即整体失败。
 
 ### 5 发布视图
 
@@ -50,10 +51,9 @@
 
 ## 与默认约定的偏离
 
-文档规范把 `docs/releases/` 与「忽略整个工作目录」列为默认做法，本仓库两处都不同，理由如下。
+文档规范默认建议 `docs/releases/` 归档，本仓库不启用，理由如下。
 
 - **不启用 Release 归档目录**：本仓库的发布说明只有两个读者向落点——`changelogs/<name>.md` 与 SkillHub 页面，再加一份就是同一版本三处维护。
-- **看板与 WIP 入库**：规范建议把工作目录整体忽略；本仓库希望在 review 里看见待办与挂起现场，所以只忽略草稿目录 `scratch/`。
 
 ## 验收
 
@@ -63,5 +63,6 @@
 | 2 bundle 内容 | 仓库根跑 `node skills/dev-docs-standards/scripts/check-docs.mjs --root .`；核对 `skills/<name>/` 无禁止文件或无扩展名文件 |
 | 3 frontmatter | `skillhub publish skills/<name> --dry-run` 通过 |
 | 4 版本与发布 | `git tag --list '<name>/*'` 与 `changelogs/<name>.md` 版本一致；`git tag --list 'v*'` 为空 |
+| 4 同步派发 | 核对 `.github/workflows/folio-sync-dispatch.yml` 的 `folio-design/v*` 触发器、`skills/folio-design/sync-targets.json` 与 `FOLIO_DISPATCH_TOKEN` 一致 |
 | 5 发布视图 | `git subtree split -P skills/<name> -b skill/<name>` 后 `git ls-tree --name-only skill/<name>` 只列出技能内容 |
-| 偏离约定 | `git check-ignore -q .agents/work/scratch/` 命中；仓库根不存在 Release 归档目录 |
+| 偏离约定 | 仓库根不存在 Release 归档目录 |

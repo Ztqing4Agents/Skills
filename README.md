@@ -38,7 +38,7 @@ ln -s "$(pwd)/Skills/skills/<skill-name>" ~/.dsh/skills/<skill-name>
 
 ## 本地开发与维护
 
-新增技能与集合布局见 [AGENTS.md](AGENTS.md) 与 [docs/spec.md](docs/spec.md)；外部平台、DSH 与发布联动行为见 [docs/reference.md](docs/reference.md)。
+新增技能与集合布局见 [AGENTS.md](AGENTS.md) 与 [docs/spec.md](docs/spec.md)；外部平台与 DSH 行为见 [docs/reference.md](docs/reference.md)。
 
 ## 开源协议
 

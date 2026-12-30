@@ -6,7 +6,7 @@
 
 - 这里是**多技能集合（Monorepo）**：`skills/<name>/` 为自包含 Agent Skills bundle，`changelogs/<name>.md` 为各技能独立变更日志，`brand/<name>.svg` 为各技能图标源文件（只保留 SVG；改图标后需在 SkillHub 网页端重新上传）。
 - **产品内容与集合文档分离**：`skills/**` 是商品本身，已在 [.docs-standards.json](.docs-standards.json) 的 `exclude` 中排除，新增技能无需再改门禁配置，也不要给 bundle 内文档加集合级类型头注。
-- **规则条文只有一份真源**：目录布局、bundle 形态、版本与发布写在 [docs/spec.md](docs/spec.md)；SkillHub、DSH、git 与 GitHub Actions 的外部行为写在 [docs/reference.md](docs/reference.md)。本文件只放开工要用的命令与操作纪律，不复述条文。
+- **规则条文只有一份真源**：目录布局、bundle 形态、版本与发布写在 [docs/spec.md](docs/spec.md)；SkillHub、DSH、git 的外部行为写在 [docs/reference.md](docs/reference.md)。本文件只放开工要用的命令与操作纪律，不复述条文。
 
 ## 命令
 
@@ -35,8 +35,8 @@
 |---|---|
 | [README.md](README.md) | 对外：这是什么、怎么装、有哪些技能及各自变更日志入口 |
 | [AGENTS.md](AGENTS.md) | 本文件：开工命令、操作纪律与文档地图 |
-| [docs/spec.md](docs/spec.md) | 必须成立的事实：目录布局、bundle 形态、版本与发布规则 |
-| [docs/reference.md](docs/reference.md) | 外部系统行为：SkillHub 平台、DSH 发现规则、git 发布视图、GitHub Actions 派发 |
+| [docs/spec.md](docs/spec.md) | 必须成立的事实：目录布局、bundle 形态、版本与发布规则（含同步派发约定） |
+| [docs/reference.md](docs/reference.md) | 外部系统行为：SkillHub 平台、DSH 发现规则、git 发布视图 |
 | `changelogs/<name>.md` | 各技能独立的版本变更日志（如 [dev-docs-standards](changelogs/dev-docs-standards.md)） |
 | `.agents/MEMORY.md` | agent 的长期记忆：跨会话复用的约定与踩坑，不记状态 |
 | `.agents/work/BOARD.md` | 待办与已完成；挂起任务的现场在同目录的 `wip/` |

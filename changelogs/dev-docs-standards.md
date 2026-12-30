@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-30
+
 ### Added
 
 - **G8 同仓 Markdown 标题锚点校验**：对指向本仓 `.md` 的相对链接与同文件 `#heading` 链接，在文件存在后继续按 GitHub 通用 slug 规则校验标题命中（兼容严格连续连字符 slug），并同步覆盖 G12 看板 `依据` 列的 `#heading` 校验；占位符与外部 URL 跳过，未命中判红。
@@ -20,6 +22,7 @@
 - **入口与细则体系重构**：`SKILL.md` 压至 6 KB 内，按规模分层启用与 SemVer 发版节奏解耦，通过 `changelogFiles: []`、`workDir: null`、`descriptionSource: null` 等一等配置字段按需关闭检查；明确单份契约/参考支持「根平铺」或「`docs/` 平铺」二选一并在 `AGENTS.md` 文档地图登记，拉齐 `.agents/MEMORY.md` 入库与看板口径，声明规范面向中文工程文档（支持双语 README）。
 - **参考与审计规则去重**：`reference.md` 改为外部探测示例并禁止 `grep` 本仓业务代码充当外部验证；`audit-and-refactor.md` 按真源分裂、镜像膨胀、历史残留、容器错位四个正交维度精简腐化信号，补入容器错位与代码注释影子文档；`gates.md`、`readme.md` 与四份模板同步对齐门禁口径与语义锚点示例。
 - **Skill 文档狗粮自检收口**：去除脚本字节硬编码与重复行数常量，拆分高密度长行；`SKILL.md` Standard 档位与 SemVer 发版解耦；布局双形态、`disabledGates` 一等字段优先、配置存放位置、G0 与 G8/G6 门禁口径及带锚点自指全部对齐实现；`changelog.template.md` 填写提示改 HTML 注释。
+- **审计与参考分界口径收口**：「代码撞文档」明确正向查代码/工作流/`git log` 漏项与待办未销项、反向查受管文档旧表述是否仍成立；「容器错位」与 `references/reference.md` 统一「改本仓代码/配置/工作流即可变归契约、外部平台或上游工具变更才变归参考」的判断标准。
 
 ## [1.4.1] - 2026-12-27
 
@@ -122,7 +125,8 @@
 
 - **首个完整版本**：提供分文档编写细则、可填模板及零依赖 G1–G14 文档门禁脚本 `check-docs.mjs`。
 
-[Unreleased]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.4.1...HEAD
+[Unreleased]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.5.0...HEAD
+[1.5.0]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.4.1...dev-docs-standards/v1.5.0
 [1.4.1]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.4.0...dev-docs-standards/v1.4.1
 [1.4.0]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.3.1...dev-docs-standards/v1.4.0
 [1.3.1]: https://github.com/Ztqing4Agents/Skills/compare/dev-docs-standards/v1.3.0...dev-docs-standards/v1.3.1
