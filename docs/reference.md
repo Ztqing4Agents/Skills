@@ -4,9 +4,9 @@
 > 更新触发：SkillHub 改接口或版本语义、DSH 改技能发现规则、git 改 subtree 行为
 > 规模上限：600
 > 采集日期：2026-11-28
-> 来源版本：SkillHub API v1（发布 1.3.0 时实测）、DSH 0.2.3-alpha.2
+> 来源版本：SkillHub API v1（发布 1.3.0 时实测）、DSH 0.2.3-alpha.2、GitHub Actions（folio-sync-dispatch.yml）
 
-# 外部系统行为（采集于 2026-11）
+# 外部系统行为
 
 本文件只记「别人手里的事实」：接口长什么样、平台怎么算版本、git 对同一命令的反应。我们自己的约定见 [spec.md](spec.md)。
 
@@ -41,3 +41,12 @@
 | 更新既有分支的条件 | 新算出的提交必须是该分支头的后代，否则报 `not an ancestor` 并拒绝更新 | `git merge-base skill/dev-docs-standards main`（无输出即无共同祖先） |
 | 路径迁移之后 | 前缀变了等于换了历史树，split 产出的提交没有共同祖先，需 `git update-ref` 指过去再 `--force-with-lease` 强推一次，此后恢复快进 | `git rev-list --max-parents=0 skill/dev-docs-standards` |
 | 旧视图残留 | 旧分支提交失去引用后会被回收，其内容仍可从主线里该路径的历史取回 | `git log --oneline -- dev-docs-standards` |
+
+## GitHub Actions 同步派发
+
+| 项 | 值 | 验证方式 |
+|---|---|---|
+| 触发条件 | 推送 `folio-design/v*` tag 时运行；也支持 `workflow_dispatch` 手工传入 `tag` | 读 `.github/workflows/folio-sync-dispatch.yml` |
+| 目标清单 | `skills/folio-design/sync-targets.json` 的 `targets` 数组，逐项为 `owner/repo` 字符串 | 同目录 `jq -r '.targets[]' skills/folio-design/sync-targets.json` |
+| 凭据 | `secrets.FOLIO_DISPATCH_TOKEN`，缺失即失败退出 | 仓库 Settings → Secrets and variables → Actions |
+| 派发动作 | 对每个目标仓 `POST /repos/<owner>/<repo>/dispatches`，事件类型 `folio-sync`，`client_payload.tag` 为对应版本号；任一目标失败则整体退出非零 | 同工作流脚本 |

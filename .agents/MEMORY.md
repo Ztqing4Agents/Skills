@@ -1,6 +1,6 @@
 ## 发布与托管
 
-- 本仓库的发布规则见 `spec.md` 条款 4–5；SkillHub、DSH、git 的实际行为见 `reference.md`，此处不复述，避免同一事实两处维护。
+- 本仓库的发布规则见 `docs/spec.md` 条款 4–5；SkillHub、DSH、git 的实际行为见 `docs/reference.md`，此处不复述，避免同一事实两处维护。
 - 本机工具限制见「本机工具约束」一节。
 
 ## 当前状态

@@ -2,8 +2,8 @@
   "whitelist": [
     "README.md",
     "AGENTS.md",
-    "spec.md",
-    "reference.md",
+    "docs/spec.md",
+    "docs/reference.md",
     "changelogs/**"
   ],
   "exclude": [
@@ -14,5 +14,6 @@
     "M",
     "V",
     "D"
-  ]
+  ],
+  "descriptionSource": null
 }
