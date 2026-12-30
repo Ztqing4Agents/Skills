@@ -28,13 +28,16 @@
 
 ## 每条都要带验证方式
 
-一行一条，右侧给一条能重跑的检查（`curl` / `grep` / 一段脚本）。**没有验证方式的条目，过期了没人知道**。
+一行一条，右侧给一条能重跑的**外部探测**命令（`curl` 接口探测、校验外部宿主构建产物或 `node_modules/` 版本等）。**没有验证方式的条目，过期了没人知道**。
 
 ```markdown
 | 项 | 值 | 验证方式 |
 |---|---|---|
-| 侧边栏折叠后的宽度 | 48px | `grep -n '\-\-sb-collapsed' app.css` |
+| 外部 API 健康端点字段 | `status: ok` | `curl -fsS https://api.example.com/health \| jq -r .status` |
+| 外部宿主构建产物版本 | 0.3.0-rc.2 | `node -p "require('./node_modules/<external-pkg>/package.json').version"` |
 ```
+
+**硬规则：严禁 `grep` 本仓业务代码充当外部系统的验证方式。** 本仓代码只能验证自己的实现，不能证明外部没变。
 
 这条要求管的是每一条**写下来的事实**：只要条目落进参考文档，它就得能被重跑检查核对。它不要求把所有外部结构都抄成条目——见下一节。
 
@@ -55,7 +58,7 @@
 
 ## 存放位置
 
-1 份放根 `reference.md`，≥ 2 份放 `docs/reference/`（见 [layout.md](layout.md) 的目录表）。**不要**把参考塞进 `docs/contracts/`——类型不同，失效原因也不同。
+位置规则见 [layout.md](layout.md)「目录：按需创建」；**不要**把参考塞进 `docs/contracts/`——类型不同，失效原因也不同。
 
 ## 不写什么
 

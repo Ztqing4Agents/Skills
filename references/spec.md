@@ -6,9 +6,9 @@
 
 | `类型:` | 头注必填键 | 必填章节 | 档位 | 典型文件 |
 |---|---|---|---|---|
-| 契约 | 五键 | 按领域分 `##` 章节；须有范围说明（`## 范围` 或导语）与验收/验证入口（`## 验收`，或 `真源:` 指向可执行验证） | 契约档 | `spec.md`、`docs/contracts/api.md` |
+| 契约 | 五键 | 按领域分 `##` 章节；须有范围说明（`## 范围` 或导语）与验收/验证入口（`## 验收`，或 `真源:` 指向可执行验证） | 契约档（`contractBytes`） | `spec.md`、`docs/spec.md`、`docs/contracts/api.md` |
 | 参考 | 七键（五键 + `采集日期:` + `来源版本:`） | 不强制 | 参考档 | `reference.md`、`docs/reference/api-2024-04.md` |
-| 规范 | 五键 | 含「验收」的 `##` | 规范档 | 团队编码规范、发布流程 |
+| 规范 | 五键 | 含「验收」的 `##` | 规范档（`specBytes`） | 团队编码规范、发布流程 |
 
 ```markdown
 > 类型：契约
@@ -18,7 +18,7 @@
 > 规模上限：<按类型档位填数字>
 ```
 
-档位见 [layout.md](layout.md)「档位与行数线」；README.md、README.<lang>.md、AGENTS.md、CHANGELOG.md、docs/releases/** 豁免头注。模板：[spec.template.md](../assets/spec.template.md)、[reference.template.md](../assets/reference.template.md)。冒号体例：正文写 `` `类型:` ``（半角），头注写 `> 类型：…`（全角）；门禁都认。
+档位见 [layout.md](layout.md)「档位与行数线」：`契约` 对应字节键 `contractBytes`，`规范` 对应 `specBytes`，勿混用；README.md、README.<lang>.md、AGENTS.md、CHANGELOG.md、docs/releases/** 豁免头注。模板：[spec.template.md](../assets/spec.template.md)、[reference.template.md](../assets/reference.template.md)。冒号体例：正文写 `` `类型:` ``（半角），头注写 `> 类型：…`（全角）；门禁都认。
 
 ## 章节：按领域划分，锚点固定
 

@@ -4,16 +4,18 @@
 
 ## 目录：按需创建
 
-**同一类型超过 1 份才建目录。**
+**单份契约/参考在「根平铺」与「`docs/` 平铺」二选一，通过 `AGENTS.md` 文档地图显式登记；同一类型 ≥ 2 份才建二级子目录。**
 
 | 规模 | 布局 |
 |---|---|
-| 契约 1 份 + 参考 ≤ 1 份（最常见） | 全放根目录：`README.md`、`AGENTS.md`、`CHANGELOG.md`、`spec.md`、`reference.md` |
-| 契约 ≥ 2 份 或 参考 ≥ 2 份 | 建 `docs/`，按内容类型分子目录 |
+| 契约 1 份 + 参考 ≤ 1 份 | 根平铺（`spec.md`、`reference.md`）或 `docs/` 平铺（`docs/spec.md`、`docs/reference.md`），二选一并在文档地图登记 |
+| 契约 ≥ 2 份 或 参考 ≥ 2 份 | 建 `docs/contracts/`、`docs/reference/`；同类 ≥ 2 份才建二级目录 |
 | 需在仓库归档或自动发布 GitHub Release 正文 | 按需建 `docs/releases/`，文件名与 tag 逐字一致（`vX.Y.Z.md`） |
 | 有必须留档但不维护的东西 | 才建 `docs/archive/` |
 
-根目录放「每次开工都会用到」的东西。为 1 份 spec 建 `docs/`，等于要求每个新人先学「为什么它在那儿」。多语言 README（如 `README.en.md`）与 `README.md` 同放根目录并保持同构。
+根目录放「每次开工都会用到」的东西；单份也可平铺在 `docs/`，由文档地图消除位置歧义。多语言 README（如 `README.en.md`）与 `README.md` 同放根目录并保持同构。
+
+**单复数**：`docs/contracts/`、`docs/releases/` 用复数；`docs/reference/`、`docs/archive/` 用单数（勿与 Skill 包内 `references/` 混淆）。
 
 ### 完整结构
 
@@ -21,15 +23,17 @@
 README.md                 ← 根：对外门面（多语言版 README.<lang>.md 同放根）
 AGENTS.md                 ← 根：agent 每次开工读
 CHANGELOG.md              ← 根：完整版本变更档案
-spec.md                   ← 契约（1 份）
-reference.md              ← 参考（1 份才放根）
+spec.md                   ← 契约（1 份；或与 docs/spec.md 二选一）
+reference.md              ← 参考（1 份；或与 docs/reference.md 二选一）
 docs/
-  contracts/              ← 契约（≥ 2 份时）
-  reference/              ← 参考（≥ 2 份时）
+  spec.md                 ← 契约（1 份，根平铺的替代）
+  reference.md            ← 参考（1 份，根平铺的替代）
+  contracts/              ← 契约（≥ 2 份）
+  reference/              ← 参考（≥ 2 份）
   releases/               ← 面向用户的逐版 Release Notes（按需，vX.Y.Z.md）
   archive/                ← 只读，默认不存在
 .agents/
-  MEMORY.md               ← 系统自管（唯一进 git 的，需 `!.agents/MEMORY.md` 白名单）
+  MEMORY.md               ← 默认本地/宿主自管、不进 git；仅显式白名单入库时才需 `!.agents/MEMORY.md`，且不替代看板与契约
   work/
     BOARD.md              ← 看板
     BOARD-archive.md      ← 完成记录溢出（只追加、时间倒序）
@@ -58,8 +62,8 @@ docs/
 
 | 对象 | 行数上限 | 字节上限 | 超线时 |
 |---|---|---|---|
-| 契约（`类型：契约`） | 300 行 | 15 KB（15360 字节，可覆盖 `contractBytes`） | G11 告警 |
-| 规范（`类型：规范`） | 400 行 | 20 KB（20480 字节，可覆盖 `specBytes`） | G11 告警 |
+| 契约（`类型：契约`；单份 `spec.md` / `docs/spec.md`，多份 `docs/contracts/`） | 300 行 | 15 KB（15360 字节，可覆盖 `contractBytes`） | G11 告警 |
+| 规范（`类型：规范`，流程/编码规范） | 400 行 | 20 KB（20480 字节，可覆盖 `specBytes`） | G11 告警 |
 | 参考（`类型：参考`） | 600 行 | 30 KB（30720 字节，可覆盖 `referenceBytes`） | G11 告警 |
 | `AGENTS.md` | 100 行（可覆盖 `agents`） | 6 KB（6144 字节，可覆盖 `agentsBytes`） | G10 告警 |
 | `README.md` | 120 行（可覆盖 `readme`） | 无（G13 不做字节与反压行检查） | G13 告警 |

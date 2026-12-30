@@ -102,7 +102,7 @@ const ENUMS = Object.freeze({
   /** G4：契约「验收/验证入口」的二级标题前缀（`## 验收…` 或 `## 验证…`）。 */
   contractVerifyHeadingPrefixes: Object.freeze(['验收', '验证']),
   /** G4：`真源:` 头注里可证明「可执行验证」的命令名（行内代码开头，或后接 ASCII 参数）。 */
-  contractVerifyCommands: Object.freeze(['npm', 'npx', 'pnpm', 'yarn', 'node', 'pytest', 'vitest', 'curl']),
+  contractVerifyCommands: Object.freeze(['npm', 'npx', 'pnpm', 'yarn', 'node', 'pytest', 'vitest', 'curl', 'go', 'cargo', 'make', 'just', 'python', 'python3', 'uv', 'bash', 'sh']),
   /** G4：`真源:` 里可证明「可执行验证」的校验/测试脚本文件名主干关键词（需搭配脚本扩展名）。 */
   contractVerifyScriptKeywords: Object.freeze(['verify', 'validate', 'check', 'test', 'spec', 'selftest', 'lint', 'audit', 'gate']),
   /** G12：待办 / 挂起表表头（列名固定，顺序固定）。 */
@@ -134,6 +134,9 @@ const DEFAULT_CONFIG = Object.freeze({
 
 /** 配置文件名（仓库根）。 */
 const CONFIG_NAME = '.docs-standards.json';
+
+/** G2/G13 豁免的多语言 README 文件名（根平铺）。 */
+const LOCALIZED_README_RE = /^README\.[A-Za-z0-9_-]+\.md$/;
 
 /** 工作现场（不入库，存在即校验、不存在即跳过）。 */
 const WORK_DIR = '.agents/work';
@@ -1418,6 +1421,23 @@ function gateG8(ctx) {
       return true;
     };
 
+    /** 文件存在后，继续校验 `#fragment` 是否命中目标 Markdown 的标题 slug。 */
+    const checkFragment = (target, fragment, relPath, line, label) => {
+      let decoded;
+      try {
+        decoded = decodeURIComponent(fragment);
+      } catch {
+        decoded = fragment;
+      }
+      decoded = decoded.replace(/^#/, '').trim().replace(/\s+/g, '-');
+      if (!decoded || /[<>{}*…]/.test(decoded)) return;
+      const targetDoc = getDoc(ctx, relPath);
+      const slugs = headingSlugs(targetDoc.headings);
+      if (slugs.has(decoded.toLowerCase())) return;
+      if (!claim(`anchor:${relPath}#${decoded}`)) return;
+      report.add('G8', 'red', rel, line, `${label}里的标题锚点不存在：${target}#${fragment}`);
+    };
+
     // 第一趟：markdown 链接（最高优先——它是最明确的引用意图）
     const lines = proseLines(doc);
     for (let i = 0; i < lines.length; i += 1) {
@@ -1426,7 +1446,19 @@ function gateG8(ctx) {
       const linkRe = /\[[^\]]*\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+"[^"]*")?\s*\)/g;
       let match;
       while ((match = linkRe.exec(line)) !== null) {
-        const target = cleanLinkTarget(match[1]);
+        const raw = match[1].replace(/^<|>$/g, '').trim();
+        const hashIndex = raw.indexOf('#');
+        const fragment = hashIndex === -1 ? '' : raw.slice(hashIndex + 1).split('?')[0];
+        const rawPath = hashIndex === -1 ? raw : raw.slice(0, hashIndex);
+        const target = cleanLinkTarget(raw);
+        if (rawPath === '' && fragment !== '') {
+          // 同文件锚点链接（#heading）：目标即当前文档
+          const key = `#${fragment}`;
+          if (checked.has(`link:${key}`)) continue;
+          checked.add(`link:${key}`);
+          checkFragment('', fragment, rel, i + 1, '同文件链接');
+          continue;
+        }
         if (!target) continue;
         const key = normalizeRelPath(target);
         if (checked.has(`link:${key}`)) continue;
@@ -1434,12 +1466,18 @@ function gateG8(ctx) {
         const candidates = target.startsWith('/')
           ? [path.join(ctx.root, target.slice(1))]
           : [path.join(ctx.root, dir, target), path.join(ctx.root, target)];
-        if (candidates.some((abs) => Boolean(statSafe(abs)))) continue;
+        const existing = candidates.find((abs) => Boolean(statSafe(abs)));
+        if (existing) {
+          if (fragment && existing.endsWith('.md')) {
+            const relPath = path.relative(ctx.root, existing).split(path.sep).join('/');
+            checkFragment(target, fragment, relPath, i + 1, '链接');
+          }
+          continue;
+        }
         if (!claim(key)) continue;
         report.add('G8', 'red', rel, i + 1, `链接目标不存在：${target}`);
       }
     }
-
     // 第二趟：`## 文档地图` 小节里的表格，逐格逐 token 按仓库根解析
     for (const section of docMapSections(doc)) {
       for (const table of section.tables) {
@@ -1620,6 +1658,49 @@ function cleanLinkTarget(raw) {
     /* 非法百分号编码：保留原样，按字面判 */
   }
   return target;
+}
+
+/**
+ * GitHub 通用规则把 Markdown 标题转成 anchor slug：去行内代码/加粗/链接语法，
+ * 转小写，保留 Unicode 字母数字、连字符与空格（空格→`-`），去标点；
+ * 同名标题按出现顺序追加 `-1`、`-2` 序号后缀。
+ * @param {Array<{level: number, text: string}>} headings
+ * @returns {Set<string>} 小写 slug 集合
+ */
+function headingSlugs(headings) {
+  const seen = new Map();
+  const slugs = new Set();
+  for (const heading of headings) {
+    let text = heading.text;
+    try {
+      text = decodeURIComponent(text);
+    } catch {
+      /* 非法百分号编码：保留原样 */
+    }
+    text = text
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/`([^`]*)`/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/__([^_]+)__/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/(^|\s)_([^_]+)_(?=\s|$)/g, '$1$2')
+      .replace(/~~([^~]+)~~/g, '$1')
+      .replace(/<[^>]+>/g, '')
+      .toLowerCase();
+    let slug = '';
+    for (const ch of text) {
+      if (/[\p{L}\p{N}\s-]/u.test(ch)) slug += /\s/u.test(ch) ? '-' : ch;
+    }
+    slug = slug.replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '');
+    if (!slug) continue;
+    const count = seen.get(slug) || 0;
+    seen.set(slug, count + 1);
+    const finalSlug = count === 0 ? slug : `${slug}-${count}`;
+    slugs.add(finalSlug);
+    slugs.add(finalSlug.toLowerCase());
+  }
+  return slugs;
 }
 
 /**
@@ -2286,24 +2367,29 @@ function listWipFiles(absDir) {
  * 跨语种兜底（只针对「英文 description + 中文 README」这一种情况）：
  * descriptionSource 的 description 为纯 ASCII（英文），而 README.md 首段含中文
  * （CJK 汉字）时，不做字面比对——否则会逼着中文 README 首段硬贴英文描述去凑门禁。
- * - 同级存在 README.en.md：改为校验 README.en.md 的首段描述（行数仍只查 README.md）；
+ * - 同级存在 README.en.md：改为校验 README.en.md 的首段描述；
  * - 不存在 README.en.md：记录 G13 skip（跨语种跳过，可显式配置 descriptionSource: null）；
  * - 其余情况（description 含非 ASCII、或 README 首段是 ASCII）行为不变，不扩大豁免。
  * @param {object} ctx
  */
 function gateG13(ctx) {
   const { report } = ctx;
+  const mainDoc = getDoc(ctx, 'README.md');
   const rel = 'README.md';
-  const doc = getDoc(ctx, rel);
-  if (doc.missing) {
-    report.addSkip('G13', `${rel} 不存在，README 体量与描述跳过`);
+  if (mainDoc.missing) {
+    report.addSkip('G13', 'README.md 不存在，README 体量与描述跳过');
     return;
   }
-  if (doc.lineCount > ctx.config.limits.readme) {
-    report.add('G13', 'warn', rel, ctx.config.limits.readme + 1, `README ${doc.lineCount} 行 > 上限 ${ctx.config.limits.readme} 行`);
+  // 主 README 与根级多语言版 README.<lang>.md 共用行数上限，不查字节与反压行
+  for (const rel of ['README.md', ...ctx.files.filter((name) => !name.includes('/') && LOCALIZED_README_RE.test(name))]) {
+    const doc = getDoc(ctx, rel);
+    if (doc.missing) continue;
+    if (doc.lineCount > ctx.config.limits.readme) {
+      report.add('G13', 'warn', rel, ctx.config.limits.readme + 1, `README ${doc.lineCount} 行 > 上限 ${ctx.config.limits.readme} 行`);
+    }
   }
 
-  const paragraph = firstParagraphAfterTitle(doc);
+  const paragraph = firstParagraphAfterTitle(mainDoc);
   if (!paragraph) {
     report.addSkip('G13', 'README 取不到「# 标题」后的第一个普通段落，描述一致性跳过');
     return;
