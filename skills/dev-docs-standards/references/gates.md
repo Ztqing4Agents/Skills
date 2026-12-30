@@ -66,17 +66,16 @@ node tests/dev-docs-standards/check-docs.selftest.mjs   # 源仓自测入口（�
 |---|---|---|
 | `whitelist` | 无 | 显式配置才判 G1，否则 skip；支持 `*`、`**`、`?` |
 | `exclude` | `[]` | 命中路径不参与任何闸（隔离产品/依赖） |
-| `disabledGates` | `[]` | 按闸关闭（如 `["G2","G3","G4"]`）记 skip，供渐进接入或过渡期关冲突闸；
-  优先用 `changelogFiles: []`、`workDir: null`、`descriptionSource: null` 等一等形态字段关闭对应检查，而非滥用 `disabledGates` |
+| `disabledGates` | `[]` | 按闸关闭（如 `["G2","G3","G4"]`）记 skip，供渐进接入或过渡期关冲突闸 |
 | `agentFile` | `AGENTS.md` | 入口名（如 `CLAUDE.md`、`GEMINI.md`），豁免 G2 并纳入 G10 |
-| `changelogFiles` | `["CHANGELOG.md","changelogs/*.md"]` | 日志路径或 glob（可配 `packages/*/CHANGELOG.md`），豁免 G2，G6 校验；
-  无 SemVer 发版的连续部署/站点仓设 `[]` 关 G6，不建空 `CHANGELOG.md` |
+| `changelogFiles` | `["CHANGELOG.md","changelogs/*.md"]` | 日志路径或 glob（可配 `packages/*/CHANGELOG.md`），豁免 G2、受 G6 校验；无 SemVer 发版设 `[]` 关 G6 |
 | `workDir` | `.agents/work` | 看板/WIP 目录（可改 `.claude/work`）；`null` 关 G12，无本地看板时不必建空目录 |
 | `idPrefixes` | `U/M/V/D` | 看板 ID 前缀词表（G12、G14） |
-| `limits` | 脚本 `LIMITS` | 阈值覆盖。行数：`agents`/`readme`/`boardTodo`/`boardTotal`/`boardDoneWindow`；
-  字节：`agentsBytes`/`contractBytes`/`specBytes`/`referenceBytes`（AGENTS/契约/规范/参考）；
-  反压行：`maxLineLength`（AGENTS.md 与带 `规模上限:` 文档）。默认见 [layout.md](layout.md) |
+| `limits` | 脚本 `LIMITS` | 阈值覆盖；子键与默认值见 [layout.md](layout.md) 与下文 |
 | `descriptionSource` | `package.json` | G13 取 description 的清单路径；`null` 关闭字面比对（保留所有 README 的行数校验），跨语种见 G13 |
+
+- `disabledGates` 优先原则：能用 `changelogFiles: []`、`workDir: null`、`descriptionSource: null` 等一等形态字段关闭的检查，不要用 `disabledGates` 代替。
+- `limits` 子键明细：行数 `agents`/`readme`/`boardTodo`/`boardTotal`/`boardDoneWindow`；字节 `agentsBytes`/`contractBytes`/`specBytes`/`referenceBytes`（AGENTS/契约/规范/参考）；反压行 `maxLineLength`（AGENTS.md 与带 `规模上限:` 文档）。
 
 | 运行时机 | 建议范围 |
 |---|---|
