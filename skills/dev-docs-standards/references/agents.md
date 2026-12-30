@@ -28,8 +28,8 @@ README 给人：quick start、项目描述。AGENTS.md 给 agent：那些「会�
 ## 文档地图
 | 需求场景 | 对应文档 | 注意事项 |
 |---|---|---|
-| 现在必须成立的事实 | spec.md | 随代码变，改代码要同步 |
-| 外部系统结构 | reference.md / docs/reference/ | 有采集日期，过期要重采 |
+| 现在必须成立的事实 | `spec.md` / `docs/spec.md` | 随代码变，改代码要同步 |
+| 外部系统结构 | `reference.md` / `docs/reference.md` / `docs/reference/` | 有采集日期，过期要重采 |
 | 过去是什么 | git log | 没有 archive 目录 |
 
 ## 硬约束（不可协商）

@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   CONFIG_NAME,
@@ -2178,6 +2179,351 @@ function selftestCases() {
           assert(lineWarns.length === 1 && lineWarns[0].file === 'README.en.md', `只应对超限的 README.en.md 报行数告警：${lineWarns.map((i) => `${i.file} ${i.message}`).join('; ')}`);
           assert(!lineWarns.some((i) => i.file === 'README.fr.md' || i.file === 'README.md'), '合规的 README 不应报行数告警');
           assert(!report.warn.some((i) => i.gate === 'G13' && /不一致/.test(i.message)), '多语言 README 不应触发描述一致性比对');
+        } finally {
+          removeFixture(root);
+        }
+      },
+    },
+    {
+      name: "C1 损坏 `.docs-standards.json`：非法 JSON 与顶层数组均报 G0 red 且 CLI 退出码 1",
+      run() {
+        const scriptPath = path.join(
+          path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'skills', 'dev-docs-standards', 'scripts', 'check-docs.mjs',
+        );
+        for (const raw of ['{ not json', '[]']) {
+          const files = cleanFixtureFiles();
+          files[CONFIG_NAME] = raw;
+          const root = makeFixture(files);
+          try {
+            const report = runChecks({ root });
+            const g0 = findRed(report, 'G0', /\.docs-standards\.json/);
+            assert(g0, `配置 ${raw} 应报 G0 red：${describeIssues(report)}`);
+            assert(report.red.length > 0, `配置 ${raw} 的 report.red 不应为空`);
+            const expected = raw === '[]' ? '顶层必须是对象' : '不是合法 JSON';
+            assert(g0.message.includes(expected), `G0 应含「${expected}」，实为：${g0.message}`);
+            const cli = spawnSync(process.execPath, [scriptPath, '--root', root, '--json'], { encoding: 'utf8' });
+            assert(cli.status === 1, `CLI 对 ${raw} 应返回 status 1，实为 ${cli.status}（stderr: ${cli.stderr || ''}）`);
+            const json = JSON.parse(cli.stdout);
+            assert(json.red.some((i) => i.gate === 'G0' && i.message.includes(expected)), `CLI JSON 报告应含 G0「${expected}」：${cli.stdout}`);
+          } finally {
+            removeFixture(root);
+          }
+        }
+      },
+    },
+    {
+      name: "C2 maskFences 嵌套长围栏：4 反引号包 3 反引号代码块不误报，外围栏闭合后正文违规仍判红",
+      run() {
+        const nested = [
+          '````markdown',
+          '```js',
+          '此处示例 后续版本 §9.9 spec.md:999',
+          '```',
+          '````',
+        ].join('\n');
+        const after = '外围栏闭合后的正文仍有违规：后续版本 §9.9 spec.md:999';
+        for (const { body, wantRed } of [
+          { body: nested, wantRed: false },
+          { body: `${nested}\n\n${after}`, wantRed: true },
+        ]) {
+          const files = cleanFixtureFiles();
+          files['spec.md'] = files['spec.md'].replace('只覆盖演示模块，编号见 §1.2。', body);
+          const root = makeFixture(files);
+          try {
+            const report = runChecks({ root });
+            const gateHits = report.red.filter((i) => ['G7', 'G9', 'G14'].includes(i.gate));
+            if (!wantRed) {
+              assert(gateHits.length === 0, `嵌套围栏内假违规不应触发 G7/G9/G14：${describeIssues(report)}`);
+              assert(report.red.length === 0, `仅嵌套围栏的夹具应全绿：${describeIssues(report)}`);
+            } else {
+              assert(findRed(report, 'G14', /后续版本/), `闭合后的裸「后续版本」应判 G14 red：${describeIssues(report)}`);
+              assert(findRed(report, 'G7', /§9\.9/), `闭合后的裸 §9.9 应判 G7 red：${describeIssues(report)}`);
+              assert(findRed(report, 'G9', /spec\.md:999/), `闭合后的裸假行号应判 G9 red：${describeIssues(report)}`);
+            }
+          } finally {
+            removeFixture(root);
+          }
+        }
+      },
+    },
+    {
+      name: "C3 blankHtmlComments 行内与跨行注释：注释内承诺词不报、注释后正文仍报 G14 red",
+      run() {
+        const head = ['# demo', '', '一个用于自测的最小示例项目。', '', '## 用法', ''];
+        for (const { label, line, wantRed } of [
+          { label: '行内注释', line: '正文 <!-- 后续版本 --> 不含承诺。', wantRed: false },
+          { label: '注释后接正文', line: '<!-- note --> 后续版本', wantRed: true },
+          { label: '跨行注释结尾后接正文', line: '<!--\nnote\n--> 后续版本', wantRed: true },
+        ]) {
+          const files = cleanFixtureFiles();
+          files['README.md'] = [...head, '', line, ''].join('\n');
+          const root = makeFixture(files);
+          try {
+            const report = runChecks({ root });
+            const promiseRed = findRed(report, 'G14', /后续版本/);
+            assert(
+              wantRed ? Boolean(promiseRed) : !promiseRed,
+              `${label}：期望 ${wantRed ? '有' : '无'} G14 承诺词 red，实有：${describeIssues(report)}`,
+            );
+          } finally {
+            removeFixture(root);
+          }
+        }
+      },
+    },
+    {
+      name: "C4 G7/G8 第一趟剥离行内代码：反引号示例不误报，裸引用判红；G8 第二/三趟保留反引号内容",
+      run() {
+        const cases = [
+          {
+            label: '行内代码不误报',
+            mutate(files) {
+              files['spec.md'] = files['spec.md'].replace(
+                '只覆盖演示模块，编号见 §1.2。',
+                '只覆盖演示模块，编号见 §1.2；示例 `[不存在](nope.md)`、`§9.9`、`附录 Z.9`、`AGENTS.md 硬约束 99` 均不作数。',
+              );
+            },
+            assertReport(report) {
+              assert(report.red.length === 0, `行内代码里的示例不应触发任何 red：${describeIssues(report)}`);
+            },
+          },
+          {
+            label: '裸引用判红',
+            mutate(files) {
+              files['spec.md'] = files['spec.md'].replace(
+                '只覆盖演示模块，编号见 §1.2。',
+                '只覆盖演示模块，编号见 §1.2；见 [不存在](nope.md)、§9.9、附录 Z.9、AGENTS.md 硬约束 99。',
+              );
+            },
+            assertReport(report) {
+              assert(findRed(report, 'G8', /链接目标不存在：nope\.md/), `裸链接应判 G8 red：${describeIssues(report)}`);
+              assert(findRed(report, 'G7', /§9\.9/), '裸 §9.9 应判 G7 red');
+              assert(findRed(report, 'G7', /附录 Z\.9/), '裸 附录 Z.9 应判 G7 red');
+              assert(findRed(report, 'G7', /AGENTS\.md 硬约束 99/), '裸 AGENTS.md 硬约束 99 应判 G7 red');
+            },
+          },
+          {
+            label: 'G8 第二趟文档地图保留反引号内容',
+            mutate(files) {
+              files['AGENTS.md'] = files['AGENTS.md'].replace(
+                '## 硬约束',
+                '## 文档地图\n\n| 类型 | 放哪 |\n|---|---|\n| 契约 | `docs/nope-map.md` |\n\n## 硬约束',
+              );
+            },
+            assertReport(report) {
+              assert(findRed(report, 'G8', /文档地图里的路径不存在：docs\/nope-map\.md/), `文档地图反引号路径应判 G8 red：${describeIssues(report)}`);
+            },
+          },
+          {
+            label: 'G8 第三趟正文路径保留反引号内容',
+            mutate(files) {
+              files['AGENTS.md'] = files['AGENTS.md'].replace(
+                '开工先读 `spec.md`，再动手。',
+                '开工先读 `spec.md`，再动手；正文提到 `docs/nope-body.md` 仍要判红。',
+              );
+            },
+            assertReport(report) {
+              assert(findRed(report, 'G8', /正文提到的路径不存在：docs\/nope-body\.md/), `正文反引号路径应判 G8 red：${describeIssues(report)}`);
+            },
+          },
+        ];
+        for (const testCase of cases) {
+          const files = cleanFixtureFiles();
+          testCase.mutate(files);
+          const root = makeFixture(files);
+          try {
+            testCase.assertReport(runChecks({ root }));
+          } finally {
+            removeFixture(root);
+          }
+        }
+      },
+    },
+    {
+      name: "C5 G6 SemVer 2.0.0 预发布/构建标签通过，非法日历日期判 G6 red",
+      run() {
+        const head = ['# CHANGELOG', '', '## [Unreleased]', '', '### Added', '', '- 初版门禁脚本。', ''];
+        const valid = [
+          ...head,
+          '## [0.3.0-rc.1] - 2026-04-01', '', '### Added', '', '- 预发布。', '',
+          '## [0.3.0+build.1] - 2026-04-01', '', '### Added', '', '- 构建标签。', '',
+          '## [0.3.0-rc.1+build.1] - 2026-04-01', '', '### Added', '', '- 组合标签。', '',
+        ].join('\n');
+        const invalid = [
+          ...head,
+          '## [0.3.0] - 2026-02-31', '', '### Added', '', '- 非法日期。', '',
+        ].join('\n');
+        for (const { label, changelog, wantRed } of [
+          { label: '预发布/构建标签', changelog: valid, wantRed: false },
+          { label: '非法日期', changelog: invalid, wantRed: true },
+        ]) {
+          const files = cleanFixtureFiles();
+          files['CHANGELOG.md'] = changelog;
+          const root = makeFixture(files);
+          try {
+            const report = runChecks({ root });
+            const g6 = report.red.filter((i) => i.gate === 'G6');
+            assert(
+              wantRed ? g6.length > 0 : g6.length === 0,
+              `${label}：期望 ${wantRed ? '有' : '无'} G6 red，实报：${describeIssues(report)}`,
+            );
+            if (wantRed) {
+              assert(g6.some((i) => /2026-02-31/.test(i.message)), `应指出非法日期 2026-02-31：${describeIssues(report)}`);
+            }
+          } finally {
+            removeFixture(root);
+          }
+        }
+      },
+    },
+    {
+      name: "C6 G14 看板 ID 对齐 idPrefixes：HTTP2/ES2024/UTF8 不认，U12 与自定义 T9 放行",
+      run() {
+        const head = ['# demo', '', '一个用于自测的最小示例项目。', '', '## 用法', ''];
+        const cases = [
+          {
+            label: '非前缀大写串不算看板 ID',
+            line: 'HTTP2 与 ES2024 和 UTF8 后续版本会补齐。',
+            prefixes: ['U', 'M', 'V', 'D'],
+            wantRed: true,
+          },
+          {
+            label: '默认前缀 U12 放行',
+            line: 'U12 后续版本会补齐。',
+            prefixes: ['U', 'M', 'V', 'D'],
+            wantRed: false,
+          },
+          {
+            label: '自定义前缀 T9 放行',
+            line: 'T9 后续版本会补齐。',
+            prefixes: ['T'],
+            wantRed: false,
+          },
+        ];
+        for (const testCase of cases) {
+          const files = cleanFixtureFiles();
+          files['README.md'] = [...head, '', testCase.line, ''].join('\n');
+          const config = JSON.parse(files[CONFIG_NAME]);
+          config.idPrefixes = testCase.prefixes;
+          files[CONFIG_NAME] = `${JSON.stringify(config, null, 2)}\n`;
+          const root = makeFixture(files);
+          try {
+            const report = runChecks({ root });
+            const promiseRed = findRed(report, 'G14', /后续版本/);
+            assert(
+              testCase.wantRed ? Boolean(promiseRed) : !promiseRed,
+              `${testCase.label}：期望 ${testCase.wantRed ? '有' : '无'} G14 red，实报：${describeIssues(report)}`,
+            );
+          } finally {
+            removeFixture(root);
+          }
+        }
+      },
+    },
+    {
+      name: "C7 BOARD.md 已完成表日期倒序：正序报 G12「未按时间倒序」，倒序不报",
+      run() {
+        for (const { label, doneRows, wantRed } of [
+          {
+            label: '正序（旧在上）',
+            doneRows: [
+              '| U1 | 2026-01-01 | 旧事 | __SHA__ |',
+              '| U2 | 2026-01-02 | 新事 | __SHA__ |',
+            ],
+            wantRed: true,
+          },
+          {
+            label: '倒序（新在上）',
+            doneRows: [
+              '| U2 | 2026-01-02 | 新事 | __SHA__ |',
+              '| U1 | 2026-01-01 | 旧事 | __SHA__ |',
+            ],
+            wantRed: false,
+          },
+        ]) {
+          const files = cleanFixtureFiles();
+          files[`${WORK_DIR}/BOARD.md`] = boardFixture({ todoRows: [], doneRows });
+          const root = makeFixture(files);
+          try {
+            // 倒序判据只比较带真实 commit 的行；`—` 占位行不参与排序
+            const sha = commitFixture(root);
+            const abs = path.join(root, WORK_DIR, 'BOARD.md');
+            const current = fs.readFileSync(abs, 'utf8');
+            fs.writeFileSync(abs, sha ? current.replaceAll('__SHA__', sha) : current.replaceAll('__SHA__', '—'), 'utf8');
+            const report = runChecks({ root });
+            const orderRed = findRed(report, 'G12', /倒序/);
+            assert(
+              wantRed ? Boolean(orderRed) : !orderRed,
+              `${label}：期望 ${wantRed ? '有' : '无'} G12 倒序 red，实报：${describeIssues(report)}`,
+            );
+            if (wantRed) {
+              assert(/2026-01-02.*2026-01-01/.test(orderRed.message), `倒序消息应点明日期先后：${orderRed.message}`);
+            }
+          } finally {
+            removeFixture(root);
+          }
+        }
+      },
+    },
+    {
+      name: "C8 firstSentenceOf 兼容英文句点：G13 只截到首个英文句、不误切 Node.js",
+      run() {
+        const readme = ['# demo', '', 'Node.js tools help. Second sentence here.', '', '## Usage', '', 'Run `node scripts/check-docs.mjs`.', ''].join('\n');
+        for (const { label, description, wantWarn } of [
+          { label: '首句与 description 一致', description: 'Node.js tools help', wantWarn: false },
+          { label: 'description 含第二句', description: 'Node.js tools help. Second sentence here', wantWarn: true },
+          { label: 'description 完全不同', description: 'A completely different sentence', wantWarn: true },
+        ]) {
+          const files = cleanFixtureFiles();
+          files['README.md'] = readme;
+          files['package.json'] = `${JSON.stringify({ name: 'demo', description }, null, 2)}\n`;
+          const root = makeFixture(files);
+          try {
+            const report = runChecks({ root });
+            const mismatch = findWarn(report, 'G13', /不一致/);
+            assert(
+              wantWarn ? Boolean(mismatch) : !mismatch,
+              `${label}：期望 ${wantWarn ? '有' : '无'} G13 描述不一致 warn，实报：${describeIssues(report)}`,
+            );
+            if (wantWarn) {
+              assert(mismatch.message.includes('「Node.js tools help.」'), `首句应精确截到英文句号，实报：${mismatch.message}`);
+            }
+          } finally {
+            removeFixture(root);
+          }
+        }
+      },
+    },
+    {
+      name: "C10 wip/ 同 ID 多个文件：U1-a.md 与 U1-b.md 判 G12「同一 ID 存在多个 WIP 文件」",
+      run() {
+        const files = cleanFixtureFiles();
+        files[`${WORK_DIR}/BOARD.md`] = boardFixture({
+          todoRows: ['| U1 | P1 | 改门禁 | 进行中 | 打开 `spec.md` 补条款 | spec.md §1.2 | 2026-01-02 |'],
+          doneRows: [],
+        });
+        const wip = [
+          '# WIP: 改门禁',
+          '',
+          '> 状态：进行中',
+          '> 分支：工作树',
+          '> 优先级：P1',
+          '> 最后动：2026-01-02',
+          '',
+          '## 目标',
+          '',
+          '完成门禁收口。',
+          '',
+        ].join('\n');
+        files[`${WORK_DIR}/wip/U1-a.md`] = wip;
+        files[`${WORK_DIR}/wip/U1-b.md`] = wip;
+        const root = makeFixture(files);
+        try {
+          const report = runChecks({ root });
+          const dup = findRed(report, 'G12', /同一 ID 存在多个 WIP 文件/);
+          assert(dup, `同 ID 双 WIP 应判重复 red：${describeIssues(report)}`);
+          assert(/U1-a\.md/.test(dup.message) && /U1-b\.md/.test(dup.message), `重复消息应点名两个文件：${dup.message}`);
+          assert(!report.red.some((i) => i.gate === 'G12' && /没有 U1-\*\.md|找不到同 ID 的行|wip 头缺|wip 状态/.test(i.message)), `不应因孤儿或状态缺失判红：${describeIssues(report)}`);
         } finally {
           removeFixture(root);
         }

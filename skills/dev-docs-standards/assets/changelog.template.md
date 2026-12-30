@@ -1,8 +1,9 @@
 # Changelog
 
-> 占位符 `<...>` 与 `YYYY-MM-DD` 必须换成真值。**模板本身不是交付物**——没填完，门禁（G6）判红是对的。
->
-> 抬头三行保留 Keep a Changelog 约定说明（中英文均可），正文条目照项目语言写。
+<!--
+占位符 `<...>` 与 `YYYY-MM-DD` 必须换成真值；模板本身不是交付物。
+抬头保留 Keep a Changelog 约定说明（中英文均可），正文条目照项目语言写。
+-->
 
 All notable changes to this project will be documented in this file.
 

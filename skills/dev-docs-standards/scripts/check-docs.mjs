@@ -197,19 +197,19 @@ function usage() {
     '',
     '  --root <dir>   被检查的仓库根，默认当前目录',
     '  --json         机器可读输出 {red,warn,skip}',
-  '  --selftest     动态加载自测文件跑内置自测（临时夹具仓库），不检查真实仓库；优先仓库根',
-  '                 tests/dev-docs-standards/check-docs.selftest.mjs，兼容同目录旧布局；',
-  '                 两处皆无（业务仓仅 vendored 本文件）时提示并退出 1',
+    '  --selftest     动态加载自测文件跑内置自测（临时夹具仓库），不检查真实仓库；优先仓库根',
+    '                 tests/dev-docs-standards/check-docs.selftest.mjs，兼容同目录旧布局；',
+    '                 两处皆无（业务仓仅 vendored 本文件）时提示并退出 1',
     '  --help         打印本用法（含闸清单）',
     '',
     `闸清单: ${Object.keys(GATES).join(' ')}`,
     ...Object.entries(GATES).map(([id, meta]) => `  ${id} ${meta.title}（${meta.severity}）`),
-    '  G0 环境与不可判定（git 不可用 → skip；文件读不到 → red），skip 不计入 red/warn',
+  '  G0 环境与不可判定（git 不可用 → skip；文件读不到 / 配置解析失败 → red），skip 不计入 red/warn',
     '',
     '输出契约: <相对路径>:<行号> G<n> <red|warn> <一句话原因>',
     '          docs-standards: <red> red, <warn> warn, <skip> skip',
     '退出码:   有 red → 1，否则 0；参数错误 → 2',
-  '文件组成: 源仓 scripts/check-docs.mjs（运行时门禁）+ tests/dev-docs-standards/check-docs.selftest.mjs（--selftest 夹具与用例）；业务仓只复制前者',
+    '文件组成: 源仓 scripts/check-docs.mjs（运行时门禁）+ tests/dev-docs-standards/check-docs.selftest.mjs（--selftest 夹具与用例）；业务仓只复制前者',
   ].join('\n');
 }
 
@@ -594,18 +594,22 @@ function maskFences(lines) {
   const out = [];
   let fence = null;
   for (const line of lines) {
-    const match = /^\s*(```+|~~~+)/.exec(line);
+    const match = /^\s*(`{3,}|~{3,})/.exec(line);
     if (match) {
-      const marker = match[1][0].repeat(3);
+      const char = match[1][0];
+      const len = match[1].length;
       if (fence === null) {
-        fence = marker;
+        fence = { char, len };
         out.push('');
         continue;
       }
-      if (marker === fence) {
-        fence = null;
-        out.push('');
-        continue;
+      if (char === fence.char && len >= fence.len) {
+        const closeRe = new RegExp(`^\\s*${char}{${len},}\\s*$`);
+        if (closeRe.test(line)) {
+          fence = null;
+          out.push('');
+          continue;
+        }
       }
     }
     out.push(fence === null ? line : '');
@@ -1063,7 +1067,7 @@ const TEST_DIR_NAMES = Object.freeze(['test', 'tests', '__tests__']);
  * G4「验收/验证入口」判据之一：`真源:` 头注值里是否真的指向可执行验证。
  *
  * 命中任一条即可：
- * 1. **命令**：`npm / npx / pnpm / yarn / node / pytest / vitest / curl`（小写）后接参数。
+ * 1. **命令**：`npm / npx / pnpm / yarn / node / pytest / vitest / curl / go / cargo / make / just / python / python3 / uv / bash / sh`（小写）后接参数。
  *    - 行内代码里的命令（`` `npm test` ``、`` `$ node scripts/check-docs.mjs --root .` ``，
  *      允许 `&&` / `||` / `;` / `|` 串联多段，逐段判）；
  *    - 裸文本里的命令须后接一个「像参数」的 token（flag `-x` / 路径 `./a` / ASCII 子命令 `test`），
@@ -1245,7 +1249,7 @@ function gateG6(ctx) {
     return;
   }
 
-  const versionRe = /^##\s*\[\d+\.\d+\.\d+\]\s*-\s*\d{4}-\d{2}-\d{2}(\s*\[YANKED\])?$/;
+  const versionRe = /^##\s*\[\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?\]\s*-\s*(\d{4}-\d{2}-\d{2})(\s*\[YANKED\])?$/;
   for (const rel of targets) {
     const doc = getDoc(ctx, rel);
     if (doc.missing) continue;
@@ -1261,14 +1265,17 @@ function gateG6(ctx) {
       if (/^##\s*\[Unreleased\]/.test(line)) continue;
       const looksLikeVersion = /^##\s*(\[)?\s*v?\d+\.\d+/.test(line);
       if (!/^##\s*\[/.test(line) && !looksLikeVersion) continue;
-      if (!versionRe.test(line)) {
+      const versionMatch = versionRe.exec(line);
+      if (!versionMatch) {
         report.add(
           'G6',
           'red',
           rel,
           i + 1,
-          `版本标题不合规：${line}（应为 ## [x.y.z] - YYYY-MM-DD，可选 [YANKED]）`,
+          `版本标题不合规：${line}（应为 ## [x.y.z] - YYYY-MM-DD，可选 -预发布/+构建标签与 [YANKED]）`,
         );
+      } else if (!isIsoDate(versionMatch[1])) {
+        report.add('G6', 'red', rel, i + 1, `版本标题日期不合法：${line}（${versionMatch[1]} 不是合法 YYYY-MM-DD）`);
       }
     }
 
@@ -1304,7 +1311,7 @@ function gateG7(ctx) {
       const own = index.byFile.get(doc.rel) || new Set();
       const lines = proseLines(doc);
       for (let i = 0; i < lines.length; i += 1) {
-        const line = lines[i];
+        const line = stripInlineCode(lines[i]);
         if (!line || !line.includes('§') && !line.includes('附录')) continue;
 
         const sectionRe = /§\s*(\d+(?:\.\d+)*)/g;
@@ -1332,7 +1339,7 @@ function gateG7(ctx) {
   for (const doc of docs) {
     const lines = proseLines(doc);
     for (let i = 0; i < lines.length; i += 1) {
-      const line = lines[i];
+      const line = stripInlineCode(lines[i]);
       if (!line || !line.includes('硬约束')) continue;
       const re = new RegExp(`${agentEsc}\\s*硬约束\\s*(\\d+)`, 'g');
       let match;
@@ -1442,7 +1449,7 @@ function gateG8(ctx) {
     // 第一趟：markdown 链接（最高优先——它是最明确的引用意图）
     const lines = proseLines(doc);
     for (let i = 0; i < lines.length; i += 1) {
-      const line = lines[i];
+      const line = stripInlineCode(lines[i]);
       if (!line) continue;
       const linkRe = /\[[^\]]*\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+"[^"]*")?\s*\)/g;
       let match;
@@ -2013,11 +2020,29 @@ function gateG12(ctx) {
         doneIds.add(id);
         checkId(ctx, report, seenIds, doneIds, id, row.line, true);
       }
+      const commit = unwrapInlineCode(String(cells[3] === undefined ? '' : cells[3])).trim();
+      const ordered = commit !== '' && !/^[—–-]$/.test(commit);
       if (!isIsoDate(doneAt)) {
         report.add('G12', 'red', boardRel, row.line, `完成于 不是 YYYY-MM-DD：${doneAt || '(空)'}`);
       } else {
-        doneDates.push(doneAt);
+        doneDates.push({ date: doneAt, line: row.line, id, ordered });
       }
+    }
+    // 已完成表按时间倒序（从新到旧），与归档区的倒序判据一致；
+    // 无代码变更的 `—` 占位行不参与排序，只比较带 commit 的相邻记录。
+    let prevOrdered = null;
+    for (const entry of doneDates) {
+      if (!entry.ordered) continue;
+      if (prevOrdered && entry.date > prevOrdered.date) {
+        report.add(
+          'G12',
+          'red',
+          boardRel,
+          entry.line,
+          `已完成表未按时间倒序：${entry.date} 排在 ${prevOrdered.date} 之后`,
+        );
+      }
+      prevOrdered = entry;
     }
     const doneRows = doneTable.rows.filter((row) => row.cells.some((cell) => cell.trim() !== '')).length;
     if (doneRows > ctx.config.limits.boardDoneWindow) {
@@ -2036,6 +2061,16 @@ function gateG12(ctx) {
   for (const name of wipNames) {
     const match = /^([A-Z]+\d+)-.+\.md$/.exec(name);
     if (!match) continue; // 例如 wip/backlog.md：不是 <ID>-<slug>.md，不算绑定条目
+    if (wipById.has(match[1])) {
+      report.add(
+        'G12',
+        'red',
+        `${workRel}/wip/${name}`,
+        1,
+        `同一 ID 存在多个 WIP 文件：${wipById.get(match[1])} 与 ${name}`,
+      );
+      continue;
+    }
     wipById.set(match[1], name);
   }
 
@@ -2126,7 +2161,7 @@ function gateG12(ctx) {
   }
 
   if (archiveDates.length > 0 && doneDates.length > 0) {
-    const activeLast = doneDates[doneDates.length - 1];
+    const activeLast = doneDates[doneDates.length - 1].date;
     if (archiveDates[0].date > activeLast) {
       report.add(
         'G12',
@@ -2179,7 +2214,8 @@ function checkId(ctx, report, seenIds, doneIds, id, line, inDoneTable) {
  * - `docs/x.md §3.2`：文件存在，且**该文件**真有 3.2 这个标题编号；
  * - 裸 `§3.2`：仓库里任何一个在册文档有该编号即可；
  * - `AGENTS.md 硬约束 N`：命中 `^N. **`；
- * - `.agents/…` 与其余 `.md` 路径：必须存在；
+ * - `.agents/…` 与其余 `.md` 路径：必须存在；`.md` 路径支持 `#heading` 锚点，
+ *   文件存在且可读时复用 headingSlugs 校验标题锚点；
  * - 7–40 位 sha：`git cat-file -e`（非 git 环境降级 warn）；
  * - `用户原话(YYYY-MM-DD)`：日期必须合法。
  *
@@ -2510,18 +2546,34 @@ function blankHtmlComments(lines) {
   const out = [];
   let inComment = false;
   for (const line of lines) {
-    const trimmed = line.trim();
-    if (!inComment && trimmed.startsWith('<!--')) {
-      inComment = !trimmed.includes('-->');
-      out.push('');
-      continue;
+    let rest = line;
+    let cleaned = '';
+    while (rest !== '') {
+      if (inComment) {
+        const end = rest.indexOf('-->');
+        if (end === -1) {
+          rest = '';
+          break;
+        }
+        rest = rest.slice(end + 3);
+        inComment = false;
+        continue;
+      }
+      const start = rest.indexOf('<!--');
+      if (start === -1) {
+        cleaned += rest;
+        break;
+      }
+      cleaned += rest.slice(0, start);
+      const end = rest.indexOf('-->', start + 4);
+      if (end === -1) {
+        rest = '';
+        inComment = true;
+        break;
+      }
+      rest = rest.slice(end + 3);
     }
-    if (inComment) {
-      if (trimmed.includes('-->')) inComment = false;
-      out.push('');
-      continue;
-    }
-    out.push(line);
+    out.push(cleaned);
   }
   return out;
 }
@@ -2580,7 +2632,7 @@ function firstParagraphAfterTitle(doc) {
 
 /** 取第一句（中英文句末标点都算）。 */
 function firstSentenceOf(text) {
-  const match = /^(.+?[。！？!?])/.exec(text);
+  const match = /^(.+?(?:\.(?=\s|$)|[。！？!?]))/.exec(text);
   return match ? match[1] : text;
 }
 
@@ -2633,7 +2685,10 @@ function gateG14(ctx) {
     /\d+\s*个(?:文件|用例|条目|模块|脚本|接口)/,
   ];
   const promiseRe = /后续版本|以后会|即将/;
-  const boardIdRe = /[A-Z]+\d+/;
+  const prefixes = ctx.config.idPrefixes || [];
+  const boardIdRe = prefixes.length > 0
+    ? new RegExp(`(?<![A-Za-z0-9_])(?:${prefixes.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\d+(?![A-Za-z0-9_])`)
+    : null;
 
   for (const rel of ctx.files) {
     const doc = getDoc(ctx, rel);
@@ -2652,7 +2707,7 @@ function gateG14(ctx) {
         break;
       }
       const promise = promiseRe.exec(line);
-      if (promise && !boardIdRe.test(line)) {
+      if (promise && !(boardIdRe && boardIdRe.test(line))) {
         report.add('G14', 'red', rel, i + 1, `无主体的将来时「${promise[0]}」未带看板 ID（补 ID 或删）`);
       }
     }
@@ -2689,6 +2744,9 @@ function runChecks(opts) {
     throw new Error(`--root 不是目录：${root}`);
   }
   const ctx = buildContext(root);
+  if (ctx.config.error) {
+    ctx.report.add('G0', 'red', CONFIG_NAME, 1, ctx.config.error);
+  }
   if (ctx.scopeNote) ctx.report.addSkip('G0', ctx.scopeNote);
 
   for (const gate of Object.keys(GATES)) {
@@ -2872,7 +2930,7 @@ function isEntrypoint() {
   try {
     return fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.meta.url));
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -2891,8 +2949,8 @@ if (isEntrypoint()) {
  *   import { runChecks, LIMITS } from './check-docs.mjs';
  * CLI 行为不受影响。
  *
- * CONFIG_NAME / WORK_DIR / BOARD_REL / runGit 不是公共 API，只供同目录的
- * check-docs.selftest.mjs 夹具与断言复用（拆分前它们本就同处一文件）。
+ * CONFIG_NAME / WORK_DIR / BOARD_REL / runGit 不是公共 API，只供
+ * tests/dev-docs-standards/check-docs.selftest.mjs 夹具与断言复用（拆分前它们本就同处一文件）。
  */
 export {
   LIMITS,

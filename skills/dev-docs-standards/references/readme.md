@@ -12,7 +12,7 @@
 |---|---|
 | `README.md` / `README.<lang>.md` | 这是什么、核心特性、怎么装、怎么用、有哪些使用边界 |
 | `AGENTS.md` | 仓库开发上下文（命令、测试、硬约束、文档地图） |
-| 契约（`spec.md` / `docs/contracts/`） | 现在必须成立的事实、内部结构与验收口径 |
+| 契约（`spec.md` / `docs/spec.md` 或 `docs/contracts/`） | 现在必须成立的事实、内部结构与验收口径 |
 | `CHANGELOG.md` / `docs/releases/` | 版本演进、升级注意事项与历史兼容指引 |
 
 **README 一旦开始讲内部实现，它就会随实现腐化，而每位新访客都得先读一遍。**
@@ -55,7 +55,7 @@
 
 ## 长度与防腐化
 
-- 体量警报线见 [layout.md](layout.md) 的档位表（门禁 G13 只告警；`README.md` 与根级 `README.<lang>.md` 同按 `limits.readme` 查行数，默认 120 行可覆盖；多语言版不查字节与反压行；仅跨语种场景下改校 `README.en.md` 首段）。
+- 体量警报线见 [layout.md](layout.md) 的档位表（门禁 G13 只告警；`README.md` 与根级 `README.<lang>.md` 同按 `limits.readme` 查行数；多语言版不查字节与反压行）。
 - **真源同步**：宿主兼容下限或包名变更时，优先通过同步脚本（如 `sync-hosts`）回写徽标与文档，减少手改漂移；发版前对照最新 `CHANGELOG.md` 核查 README 是否有过时表述。
 - **截图保鲜**：截图放在对应功能节旁边，界面大改时同步重截。
 

@@ -10,12 +10,16 @@
 
 - **G8 同仓 Markdown 标题锚点校验**：对指向本仓 `.md` 的相对链接与同文件 `#heading` 链接，在文件存在后继续按 GitHub 通用 slug 规则校验标题命中（兼容严格连续连字符 slug），并同步覆盖 G12 看板 `依据` 列的 `#heading` 校验；占位符与外部 URL 跳过，未命中判红。
 - **G13 多语言 README 行数上限**：根级 `README.<lang>.md` 与主 `README.md` 同按 `limits.readme` 检查行数（告警，不查字节与反压行），跨语种描述比对逻辑保持不变。
+- **脚本破坏用例补齐**：`tests/dev-docs-standards/check-docs.selftest.mjs` 新增 9 组正/负向用例，覆盖配置解析判红、嵌套围栏与行内/跨行注释、行内代码豁免、SemVer 2.0.0 预发布与日历合法性、看板 ID 词边界、已完成表倒序、英文首句截断与同 ID 重复 WIP。
+- **G0 配置解析失败判红**：`.docs-standards.json` 语法损坏或顶层非对象时直接记 `G0 red` 并返回非零退出码，消除「仅 G1 skip、exit 0」的漏判；无 git 降级仍记 `G0 skip`。
 
 ### Changed
 
+- **门禁解析可靠性收口**：`maskFences` 按开围栏字符与长度匹配规范闭合行；`blankHtmlComments` 逐行剥离行内与跨行注释并保持 1:1 行号；G7 与 G8 第一趟剥离行内代码（地图与正文路径保留反引号内容）；G6 兼容 SemVer 2.0.0 预发布/构建标签并校验日历；G14 按 `idPrefixes` 词边界识别看板 ID；G12 补已完成表倒序与同 ID 重复 WIP 校验；G13 首句识别兼容英文句点且不误切词内小数点；`isEntrypoint` 异常兜底返回 `false`。
 - **G4 可执行验证词表扩充**：`真源:` 认可 `go`、`cargo`、`make`、`just`、`python`、`python3`、`uv`、`bash`、`sh` 等主流工具链命令，保留既有命令。
 - **入口与细则体系重构**：`SKILL.md` 压至 6 KB 内，按规模分层启用与 SemVer 发版节奏解耦，通过 `changelogFiles: []`、`workDir: null`、`descriptionSource: null` 等一等配置字段按需关闭检查；明确单份契约/参考支持「根平铺」或「`docs/` 平铺」二选一并在 `AGENTS.md` 文档地图登记，拉齐 `.agents/MEMORY.md` 入库与看板口径，声明规范面向中文工程文档（支持双语 README）。
 - **参考与审计规则去重**：`reference.md` 改为外部探测示例并禁止 `grep` 本仓业务代码充当外部验证；`audit-and-refactor.md` 按真源分裂、镜像膨胀、历史残留、容器错位四个正交维度精简腐化信号，补入容器错位与代码注释影子文档；`gates.md`、`readme.md` 与四份模板同步对齐门禁口径与语义锚点示例。
+- **Skill 文档狗粮自检收口**：去除脚本字节硬编码与重复行数常量，拆分高密度长行；`SKILL.md` Standard 档位与 SemVer 发版解耦；布局双形态、`disabledGates` 一等字段优先、配置存放位置、G0 与 G8/G6 门禁口径及带锚点自指全部对齐实现；`changelog.template.md` 填写提示改 HTML 注释。
 
 ## [1.4.1] - 2026-12-27
 
