@@ -4,7 +4,7 @@ description: 规定开发项目的文档体系：README / Release / CHANGELOG / 
 slug: dev-docs-standards
 displayName: Dev文档规范
 summary: 兼顾开源规范与存量项目兼容的可执行文档体系——内核原则与默认约定分层，支持多 Agent 目录与按闸开关门禁，附模板与门禁脚本。
-version: "1.4.1"
+version: "1.5.0"
 author: Ztqing
 license: MIT
 compatibility: "Node.js 18+ (zero dependencies) for scripts/check-docs.mjs; git recommended."
